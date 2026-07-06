@@ -470,13 +470,16 @@ cases:
   - id: B4_perf_budgets
     tier: B
     marks: [slow]
-    provisional: true
+    provisional: false
     description: >
-      SPEC 2.8 budgets. provisional:true until first CI measurement, then
-      frozen (numbers may be tuned to measured CI reality; structure may not).
+      SPEC 2.8 budgets. FROZEN 2026-07-06 after the first CI measurement
+      (BUILD_PLAN 3.4 provisional carve-out): ubuntu runner measured the
+      ANC report view at 1709 ms against the provisional 1500 ms; budget
+      set to 3000 ms (2x measured headroom). anc_load passed under 5000 ms
+      and is frozen unchanged. Values may no longer be tuned.
     budgets:
       anc_load_ms: 5000
-      report_view_ms: 1500
+      report_view_ms: 3000
   - id: B5_view_lifecycle
     tier: B
     marks: [slow]
