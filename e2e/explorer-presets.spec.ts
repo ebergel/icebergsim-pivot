@@ -16,14 +16,20 @@ test("E1 restores on mount; E2 toggles the real viewer", async ({ page }) => {
       return viewer.save();
     });
 
-  // E1 (rates) is the default preset
+  // E1 (rates) is the default preset; the drag-and-drop config panel is OPEN
   await expect(async () => {
     const cfg = await saveConfig();
     expect(cfg["plugin"]).toBe("Heatmap");
     expect(cfg["group_by"]).toEqual(["Is First Visit", "Clinics"]);
     expect(cfg["split_by"]).toEqual(["Steps"]);
     expect(cfg["filter"]).toEqual([["Is First Visit", "==", "Yes"]]);
+    expect(cfg["settings"]).toBe(true);
   }).toPass({ timeout: 30_000 });
+
+  // the pivot side panel actually renders (drag-and-drop config UI)
+  await expect(
+    page.locator("perspective-viewer #settings_panel"),
+  ).toBeVisible({ timeout: 15_000 });
 
   // toggle to E2 (counts)
   await page.getByRole("button", { name: "E2 Explore (counts)" }).click();

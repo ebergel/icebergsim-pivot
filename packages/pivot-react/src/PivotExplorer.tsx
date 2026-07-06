@@ -20,6 +20,8 @@ export interface PivotExplorerProps {
   readonly presets?: ReadonlyArray<PivotPreset>;
   readonly onSpecChange?: (spec: PivotSpec) => void;
   readonly theme?: string;
+  /** open the viewer's drag-and-drop config panel (default true) */
+  readonly settings?: boolean;
 }
 
 export function PivotExplorer({
@@ -28,6 +30,7 @@ export function PivotExplorer({
   presets,
   onSpecChange,
   theme: themeName,
+  settings,
 }: PivotExplorerProps): ReactElement {
   const [selected, setSelected] = useState<PivotSpec | undefined>(
     spec ?? presets?.[0]?.spec,
@@ -35,14 +38,20 @@ export function PivotExplorer({
   const current = selected;
   const currentKey = current ? specHash(current) : "none";
 
-  const config = useMemo<ViewerConfig | undefined>(() => {
-    if (!current) return undefined;
+  const config = useMemo<ViewerConfig>(() => {
+    // no spec (e.g. a freshly uploaded dataset): a plain datagrid, ready to pivot
+    const base: ViewerConfig = current
+      ? specToViewerConfig(current)
+      : { plugin: "Datagrid" };
     return {
-      ...specToViewerConfig(current),
+      ...base,
       ...(themeName ? { theme: themeName } : {}),
+      // free exploration is the point of Track 1 — the drag-and-drop config
+      // panel opens unless the spec's saved viewer state says otherwise
+      settings: base.settings ?? settings ?? true,
     };
     // currentKey is the canonical identity of `current`
-  }, [currentKey, themeName]);
+  }, [currentKey, themeName, settings]);
 
   return (
     <div
