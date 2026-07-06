@@ -4,6 +4,8 @@
 WebAssembly engine — packaged for reuse across the icebergsim suite, with a
 pandas differential oracle keeping every number honest.**
 
+**Live demo:** <https://ebergel.github.io/icebergsim-pivot/>
+
 Program sibling of `icebergsim-grt` / `icebergsim-rct`. Handle: `ISM_PVT_R`.
 
 ## What it does
