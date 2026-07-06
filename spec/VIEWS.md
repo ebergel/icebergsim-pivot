@@ -1,6 +1,9 @@
 # VIEWS.md — components, views, and the app
 
-**SOURCE OF TRUTH.** Transcribed from BUILD_PLAN.md Part 6.
+**SOURCE OF TRUTH.** Transcribed from BUILD_PLAN.md Part 6; v1.1 amendments
+from `CHANGE_SPEC_icebergsim-pivot_explorer-labeling.md` (human-approved).
+
+Spec version: **1.1** (see `spec/CHANGELOG.md`).
 
 ## 6.1 Principles
 
@@ -28,6 +31,44 @@ to PivotSpec, emits `onSpecChange`. Preset picker renders above the viewer.
 Theming via Perspective's CSS custom properties, aligned to the icebergsim
 palette (Okabe–Ito accents; control `#0072B2`, treatment `#E69F00` where arm
 semantics exist). The viewer's internal chrome is never reached into.
+
+### 6.2.1 Auto-title from the spec (v1.1)
+
+`specTitle(spec)` — a pure function in pivot-core
+(`packages/pivot-core/src/title.ts`) — renders
+
+```
+"<Measure labels> — <groupBy names joined ›> × <splitBy names joined ›>"
+```
+
+Measure labels as in 6.6. If `splitBy` is empty, the `× …` clause is dropped;
+if `groupBy` is also empty, the title is `<Measures> — overall`. Canonical
+expected values (pinned by L1): preset **E1** →
+`Rate of Screening: Proteinuria — Is First Visit › Clinics × Steps`;
+preset **E2** →
+`Count — Is First Visit › Clinics › Screening: Proteinuria × Steps`.
+
+**Mapping rule.** On restore, the viewer's title is set to
+`rendererOptions.viewerExtra.title` if the user has saved a custom one, else
+`specTitle(spec)`. A user-typed title entered in the viewer round-trips into
+`viewerExtra.title` on save and is never overwritten by the generator;
+clearing it re-enables auto-titling. Result: every preset and permalink
+arrives self-captioned in the status bar, and user intent wins.
+
+### 6.2.2 In-grid editing hard-disabled (v1.1)
+
+Datagrid edits write back to the underlying Perspective `Table` — the *shared*
+table behind every view of the loaded dataset. An edit in Explore would
+silently diverge Reports, exports, and the dataset-hash/manifest guarantees:
+a data-integrity hole, not a styling preference. **Rule (normative):** the
+explorer's config mapping **always** forces the datagrid plugin's editing off
+on every restore and config change; a `viewerExtra` passthrough attempting to
+re-enable it is ignored. Dataset modification is out of scope for this app —
+the supported path is uploading a corrected file. The exact plugin-config key
+is implementation, verified against the pinned engine version and recorded in
+`ENGINE_NOTES.md`; the requirement — no editing affordance, no writes reaching
+the `Table` — is the spec. See also SPEC 2.1: loaded datasets are immutable
+for the lifetime of the session.
 
 ## 6.3 `<PivotView>` (Track 2)
 
@@ -71,6 +112,50 @@ proof that dropping tabulation into `icebergsim-grt` is an import, not an
 integration project. The embed guide (Phase 8) shows the GRT case explicitly:
 simulated `Y`/`X` matrices → array-of-objects → `loadDataset` → both
 components.
+
+## 6.6 `<SpecLegend>` (v1.1 — self-describing chrome)
+
+**Problem.** The Perspective datagrid encodes dimensions positionally:
+group-by and split-by *values* appear on the grid, but the dimension *names*
+(e.g., Clinics, Month) exist only in the config panel. With the panel
+collapsed, the table is unlabeled.
+
+**Contract.** `packages/pivot-react/src/SpecLegend.tsx`:
+
+```ts
+type SpecLegendProps = { spec: PivotSpec; datasetName?: string };
+```
+
+Renders a single line of plain text (wrapping allowed), built **only** from
+spec fields — formatting, never computation (the S2 stats-leak audit applies):
+
+```
+Rows: Is First Visit › Clinics · Columns: Steps · Measure: Rate of Screening: Proteinuria · Filter: Is First Visit = Yes
+```
+
+**Formatting rules (normative):**
+
+- `Rows:` = `groupBy` joined with `›` (nesting order). Omit the segment
+  entirely when `groupBy` is empty; same for `Columns:`/`splitBy`. Segments
+  are joined with ` · `.
+- `Measure:` always present. Labels by kind: `count` → `Count`; `agg` →
+  `<Agg> of <column>` with Agg capitalized (`Sum`, `Avg`, `Min`, `Max`,
+  `Median`, `Distinct count`); `rate` → `Rate of <column>`; `n_of_N` →
+  `n/N of <column>`. Multiple measures joined with `, `.
+- `Filter:` = each filter as `<column> <op> <value>`, joined with `, `; the
+  `==` op displays as `=` (per the canonical line above); `in`/`not in`
+  render the value list joined with `, `, up to 3 values then `… (+k)`.
+  Value-less ops (`is null`/`is not null`) render as `<column> <op>`. At most
+  3 filters shown, then `+k more`; the full untruncated line goes in the
+  element's `title` attribute (hover tooltip).
+- Deterministic output: same spec ⇒ same string (pinned by exact cases L2).
+- `datasetName` is accepted for context but never rendered into the line
+  (the text is built only from spec fields).
+
+**Placement.** The Explore page renders `<SpecLegend>` directly above the
+viewer, bound to the live spec (it updates on `onSpecChange`, so it tracks
+user drags, not just presets). Reuse on the Reports page header is optional
+and not a gate.
 
 ## Shipped presets (Appendix B of BUILD_PLAN; D-scenario inputs)
 

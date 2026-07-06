@@ -3,12 +3,17 @@
 **SOURCE OF TRUTH.** Transcribed from BUILD_PLAN.md Part 2. Code adapts to this
 document, never the reverse (see CLAUDE.md, "The inviolable rule").
 
+Spec version: **1.1** (see `spec/CHANGELOG.md`).
+
 ## 2.1 Datasets and ingestion
 
 A **dataset** is a named rectangular table: columns with unique names, one
 inferred type each, rows may contain nulls. Sources in v0: bundled demo files,
 CSV upload, JSON upload (array-of-objects or column-oriented). Arrow/Parquet are
-out of scope for v0 (`E_UNSUPPORTED_FORMAT`).
+out of scope for v0 (`E_UNSUPPORTED_FORMAT`). Loaded datasets are **immutable
+for the lifetime of the session** (v1.1): nothing writes back to the engine
+`Table`; in-grid editing is hard-disabled (VIEWS 6.2.2), and the supported
+correction path is uploading a fixed file.
 
 **Ingestion pipeline (pivot-core, pure):** `parseCsv | parseJson → inferTypes → normalize → Dataset`.
 

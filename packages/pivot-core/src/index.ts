@@ -41,6 +41,7 @@ export {
   rate100Expression,
   yes01Expression,
 } from "./expressions.js";
+export { specTitle } from "./title.js";
 export {
   pathLabel,
   shapeGrid,

@@ -26,12 +26,14 @@ import {
 import {
   ROOT,
   fixtureText,
+  hasMark,
   isSlow,
   loadCases,
   loadGolden,
   toPivotSpec,
   type CaseYaml,
 } from "./setup/cases.js";
+import { specTitle } from "@icebergsim/pivot-core";
 import { compareGridToGolden } from "./setup/compare.js";
 import { tableFromDataset } from "./setup/engine.js";
 import { assertInline } from "./setup/inline.js";
@@ -261,6 +263,18 @@ function registerTierA(c: CaseYaml): void {
   throw new Error(`no executor for Tier A case ${c.id}`);
 }
 
+function registerTierL(c: CaseYaml): void {
+  if (c.id === "L1_spec_title") {
+    for (const t of c.titles ?? []) {
+      it(`${t.name}: specTitle emits the canonical string`, () => {
+        expect(specTitle(toPivotSpec(t.spec, "t"))).toBe(t.expect);
+      });
+    }
+    return;
+  }
+  throw new Error(`no executor for Tier L case ${c.id}`);
+}
+
 function registerTierB(c: CaseYaml): void {
   if (c.golden && c.spec) {
     it("matches the frozen oracle golden (real engine)", async () => {
@@ -297,20 +311,31 @@ function registerTierB(c: CaseYaml): void {
   throw new Error(`no executor for Tier B case ${c.id}`);
 }
 
+// components-marked cases run in tests/components (jsdom); e2e-marked cases
+// run in Playwright (e2e/); slow-marked in tests/slow; Tier P in properties.
+function runsElsewhere(c: CaseYaml): boolean {
+  return (
+    c.tier === "P" ||
+    isSlow(c) ||
+    hasMark(c, "components") ||
+    hasMark(c, "e2e") ||
+    c.id === "A6_null_rendering"
+  );
+}
+
 for (const c of doc.cases) {
-  if (c.tier === "P" || isSlow(c) || c.id === "A6_null_rendering") continue;
+  if (runsElsewhere(c)) continue;
   handled.add(c.id);
   describe(`${c.id} [${c.tier}]`, () => {
     if (c.tier === "A") registerTierA(c);
+    else if (c.tier === "L") registerTierL(c);
     else registerTierB(c);
   });
 }
 
 describe("cases.yaml coverage", () => {
   it("every case is materialized in some project", () => {
-    const elsewhere = doc.cases
-      .filter((c) => c.tier === "P" || isSlow(c) || c.id === "A6_null_rendering")
-      .map((c) => c.id);
+    const elsewhere = doc.cases.filter(runsElsewhere).map((c) => c.id);
     const all = doc.cases.map((c) => c.id);
     expect([...handled, ...elsewhere].sort()).toEqual([...all].sort());
   });

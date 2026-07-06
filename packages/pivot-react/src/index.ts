@@ -29,3 +29,4 @@ export {
   type ViewerConfig,
 } from "./viewerConfig.js";
 export { loadDataset, type LoadedDataset } from "./loadDataset.js";
+export { SpecLegend, type SpecLegendProps } from "./SpecLegend.js";

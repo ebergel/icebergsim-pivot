@@ -17,11 +17,20 @@ export interface CaseSpecYaml {
   readonly filters: readonly Filter[];
 }
 
+export interface TitleCaseYaml {
+  readonly name: string;
+  readonly spec: CaseSpecYaml;
+  readonly expect: string;
+  readonly expect_title?: string;
+}
+
 export interface CaseYaml {
   readonly id: string;
-  readonly tier: "A" | "P" | "B";
+  readonly tier: "A" | "P" | "B" | "L";
   readonly description: string;
   readonly marks?: readonly string[];
+  readonly titles?: readonly TitleCaseYaml[];
+  readonly legends?: readonly TitleCaseYaml[];
   readonly provisional?: boolean;
   readonly fixture?: string;
   readonly fixture_alt?: string;
@@ -79,8 +88,12 @@ export function loadGolden(name: string): GoldenGrid {
   return JSON.parse(text) as GoldenGrid;
 }
 
+export function hasMark(c: CaseYaml, mark: string): boolean {
+  return (c.marks ?? []).includes(mark);
+}
+
 export function isSlow(c: CaseYaml): boolean {
-  return (c.marks ?? []).includes("slow");
+  return hasMark(c, "slow");
 }
 
 /** Fill the non-semantic PivotSpec fields for a yaml case spec. */

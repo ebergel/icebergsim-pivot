@@ -486,3 +486,120 @@ cases:
     description: create/dispose 100 views; live view count returns to baseline.
     fixture: worked8.csv
     params: { iterations: 100 }
+
+  # ------------------------------------------- Tier L (spec v1.1 labeling)
+  # Explorer labeling & edit lock. Human approval:
+  # CHANGE_SPEC_icebergsim-pivot_explorer-labeling.md (2026-07-06).
+  # Expected strings are canonical on commit; the inviolable rule applies.
+  - id: L1_spec_title
+    tier: L
+    description: >
+      specTitle exact fixtures (VIEWS 6.2.1). E1/E2 strings verbatim from
+      the change spec; plus no-splitBy, no-dims, multi-measure, and agg
+      capitalization.
+    titles:
+      - name: E1
+        spec:
+          groupBy: [Is First Visit, Clinics]
+          splitBy: [Steps]
+          measures: [{ kind: rate, column: "Screening: Proteinuria" }]
+          filters: [{ column: Is First Visit, op: "==", value: "Yes" }]
+        expect: "Rate of Screening: Proteinuria — Is First Visit › Clinics × Steps"
+      - name: E2
+        spec:
+          groupBy: [Is First Visit, Clinics, "Screening: Proteinuria"]
+          splitBy: [Steps]
+          measures: [{ kind: count }]
+          filters: []
+        expect: "Count — Is First Visit › Clinics › Screening: Proteinuria × Steps"
+      - name: no_splitBy
+        spec:
+          groupBy: [Clinics]
+          splitBy: []
+          measures: [{ kind: count }]
+          filters: []
+        expect: "Count — Clinics"
+      - name: no_dims
+        spec:
+          groupBy: []
+          splitBy: []
+          measures: [{ kind: count }]
+          filters: []
+        expect: "Count — overall"
+      - name: multi_measure
+        spec:
+          groupBy: [clinic]
+          splitBy: [step]
+          measures: [{ kind: count }, { kind: rate, column: out }]
+          filters: []
+        expect: "Count, Rate of out — clinic × step"
+      - name: agg_capitalization
+        spec:
+          groupBy: [district, clinic]
+          splitBy: [step]
+          measures: [{ kind: agg, column: visits, agg: median }]
+          filters: []
+        expect: "Median of visits — district › clinic × step"
+
+  - id: L2_spec_legend
+    tier: L
+    marks: [components]
+    description: >
+      SpecLegend rendering (VIEWS 6.6, jsdom/RTL). Segment rules exact; the
+      3-filter cap renders "+k more" with the full untruncated line in the
+      title attribute; empty groupBy omits the Rows segment. The component
+      performs no arithmetic on data (S2 sweep includes it).
+    legends:
+      - name: canonical
+        spec:
+          groupBy: [Is First Visit, Clinics]
+          splitBy: [Steps]
+          measures: [{ kind: rate, column: "Screening: Proteinuria" }]
+          filters: [{ column: Is First Visit, op: "==", value: "Yes" }]
+        expect: "Rows: Is First Visit › Clinics · Columns: Steps · Measure: Rate of Screening: Proteinuria · Filter: Is First Visit = Yes"
+      - name: five_filters
+        spec:
+          groupBy: [clinic]
+          splitBy: []
+          measures: [{ kind: count }]
+          filters:
+            - { column: clinic, op: "==", value: "A" }
+            - { column: step, op: ">", value: 1 }
+            - { column: first_visit, op: "is not null" }
+            - { column: out, op: "!=", value: "No" }
+            - { column: step, op: "in", value: [1, 2, 3, 4] }
+        expect: "Rows: clinic · Measure: Count · Filter: clinic = A, step > 1, first_visit is not null +2 more"
+        expect_title: "Rows: clinic · Measure: Count · Filter: clinic = A, step > 1, first_visit is not null, out != No, step in 1, 2, 3 … (+1)"
+      - name: no_groupBy
+        spec:
+          groupBy: []
+          splitBy: [step]
+          measures: [{ kind: count }]
+          filters: []
+        expect: "Columns: step · Measure: Count"
+
+  - id: L3_title_mapping
+    tier: L
+    marks: [components]
+    description: >
+      Title mapping (VIEWS 6.2.1), unit-level on the mapping functions.
+      Restoring preset E1 yields viewer title specTitle(E1); a round-trip
+      with viewerExtra.title "My view" preserves it and never regenerates;
+      clearing it restores auto-titling.
+
+  - id: L4_edit_lock
+    tier: L
+    marks: [components]
+    description: >
+      Edit lock (VIEWS 6.2.2), unit-level. The spec-to-viewer-config output
+      has editing disabled for every input, including a viewerExtra that
+      tries to set it on; a save-restore round-trip cannot resurrect it.
+
+  - id: L5_explorer_labeling_e2e
+    tier: L
+    marks: [e2e]
+    description: >
+      Explore page with preset E2 active (e2e/explorer-labeling.spec.ts):
+      the legend line matches the L1/L2 rules for E2; the status bar shows
+      the E2 auto-title; no Edit text in the grid header region; switching
+      to E1 updates legend and title.
