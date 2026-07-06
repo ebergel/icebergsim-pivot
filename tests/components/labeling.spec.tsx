@@ -43,9 +43,10 @@ function withExtra(spec: PivotSpec, extra: Record<string, unknown>): PivotSpec {
   return { ...spec, rendererOptions: { viewerExtra: extra } };
 }
 
-function editableOf(config: ViewerConfig): unknown {
+// the pinned engine's editing key is plugin_config.edit_mode (ENGINE_NOTES.md)
+function editModeOf(config: ViewerConfig): unknown {
   return (config["plugin_config"] as Record<string, unknown> | undefined)?.[
-    "editable"
+    "edit_mode"
   ];
 }
 
@@ -114,16 +115,16 @@ describe("L3_title_mapping [L]", () => {
 
 describe("L4_edit_lock [L]", () => {
   it("editing is disabled for plain specs (datagrid and heatmap)", () => {
-    expect(editableOf(specToViewerConfig(E2))).toBe(false);
-    expect(editableOf(specToViewerConfig(E1))).toBe(false);
+    expect(editModeOf(specToViewerConfig(E2))).toBe("READ_ONLY");
+    expect(editModeOf(specToViewerConfig(E1))).toBe("READ_ONLY");
   });
 
   it("a viewerExtra attempting to re-enable editing is ignored", () => {
     const spec = withExtra(E2, {
-      plugin_config: { editable: true, scroll_lock: true },
+      plugin_config: { edit_mode: "EDIT", scroll_lock: true },
     });
     const config = specToViewerConfig(spec);
-    expect(editableOf(config)).toBe(false);
+    expect(editModeOf(config)).toBe("READ_ONLY");
     // other plugin_config passthrough keys survive the lock
     expect(
       (config["plugin_config"] as Record<string, unknown>)["scroll_lock"],
@@ -133,9 +134,13 @@ describe("L4_edit_lock [L]", () => {
   it("a save-restore round-trip cannot resurrect editing", () => {
     const tampered = {
       ...specToViewerConfig(E2),
-      plugin_config: { editable: true },
+      plugin_config: { edit_mode: "EDIT" },
     };
     const back = viewerConfigToSpec(tampered, { dataset: "anc" });
-    expect(editableOf(specToViewerConfig(back))).toBe(false);
+    const extra = back.rendererOptions?.["viewerExtra"] as
+      | Record<string, unknown>
+      | undefined;
+    expect(extra?.["plugin_config"]).toBeUndefined(); // lock artifact stripped
+    expect(editModeOf(specToViewerConfig(back))).toBe("READ_ONLY");
   });
 });

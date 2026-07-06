@@ -3,7 +3,7 @@
 // spec/preset change; maps viewer config updates back to PivotSpec and emits
 // onSpecChange. The viewer's internal chrome is never reached into — theming
 // goes through Perspective's own theme attribute and CSS custom properties.
-import { useMemo, useState, type ReactElement } from "react";
+import { useMemo, useRef, useState, type ReactElement } from "react";
 import { PerspectiveViewer } from "@finos/perspective-react";
 import { specHash, type PivotSpec } from "@icebergsim/pivot-core";
 import { specToViewerConfig, viewerConfigToSpec, type ViewerConfig } from "./viewerConfig.js";
@@ -35,14 +35,16 @@ export function PivotExplorer({
   const [selected, setSelected] = useState<PivotSpec | undefined>(
     spec ?? presets?.[0]?.spec,
   );
+  const hostRef = useRef<HTMLDivElement | null>(null);
   const current = selected;
   const currentKey = current ? specHash(current) : "none";
 
   const config = useMemo<ViewerConfig>(() => {
-    // no spec (e.g. a freshly uploaded dataset): a plain datagrid, ready to pivot
+    // no spec (e.g. a freshly uploaded dataset): a plain datagrid, ready to
+    // pivot — editing locked like every other restore (VIEWS 6.2.2)
     const base: ViewerConfig = current
       ? specToViewerConfig(current)
-      : { plugin: "Datagrid" };
+      : { plugin: "Datagrid", plugin_config: { edit_mode: "READ_ONLY" } };
     return {
       ...base,
       ...(themeName ? { theme: themeName } : {}),
@@ -55,6 +57,7 @@ export function PivotExplorer({
 
   return (
     <div
+      ref={hostRef}
       data-testid="pivot-explorer"
       style={{ display: "flex", flexDirection: "column", height: "100%" }}
     >
@@ -97,9 +100,24 @@ export function PivotExplorer({
           table={table as never}
           config={config as never}
           onConfigUpdate={(cfg: unknown) => {
+            const update = cfg as ViewerConfig;
+            // VIEWS 6.2.2: editing is forced off on every config change, not
+            // just restores — the toolbar toggle can never stick on EDIT
+            const pluginConfig = update["plugin_config"] as
+              | Record<string, unknown>
+              | undefined;
+            const editMode = pluginConfig?.["edit_mode"];
+            if (editMode !== undefined && editMode !== "READ_ONLY") {
+              const el = hostRef.current?.querySelector(
+                "perspective-viewer",
+              ) as
+                | (HTMLElement & { restore(c: object): Promise<void> })
+                | null;
+              void el?.restore({ plugin_config: { edit_mode: "READ_ONLY" } });
+            }
             if (!onSpecChange) return;
             onSpecChange(
-              viewerConfigToSpec(cfg as ViewerConfig, {
+              viewerConfigToSpec(update, {
                 dataset: current?.dataset ?? "",
               }),
             );

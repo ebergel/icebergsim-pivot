@@ -8,6 +8,7 @@
 import {
   ONE_EXPRESSION,
   rate100Expression,
+  specTitle,
   type Aggregator,
   type Filter,
   type FilterOp,
@@ -62,7 +63,22 @@ const MAPPED_KEYS = new Set([
   "filter",
   "sort",
   "expressions",
+  "title", // handled by the VIEWS 6.2.1 mapping rule, not passed opaquely
 ]);
+
+// VIEWS 6.2.2 (v1.1): the datagrid's editing key in the pinned engine is
+// plugin_config.edit_mode (READ_ONLY | EDIT | SELECT_*) — see ENGINE_NOTES.md.
+// Editing is forced off on every restore; viewerExtra cannot re-enable it.
+const EDIT_MODE_LOCKED = "READ_ONLY";
+
+function lockEditing(config: ViewerConfig): void {
+  const pluginConfig =
+    typeof config["plugin_config"] === "object" &&
+    config["plugin_config"] !== null
+      ? (config["plugin_config"] as Record<string, unknown>)
+      : {};
+  config["plugin_config"] = { ...pluginConfig, edit_mode: EDIT_MODE_LOCKED };
+}
 
 function rateAlias(column: string): string {
   return `% Yes — ${column}`;
@@ -128,6 +144,14 @@ export function specToViewerConfig(spec: PivotSpec): ViewerConfig {
     config.expressions = expressions;
   }
 
+  // VIEWS 6.2.1: a user-saved title wins; otherwise the generated auto-title
+  const extraTitle = extra["title"];
+  config["title"] =
+    typeof extraTitle === "string" && extraTitle !== ""
+      ? extraTitle
+      : specTitle(spec);
+
+  lockEditing(config);
   return config;
 }
 
@@ -195,6 +219,39 @@ export function viewerConfigToSpec(
     viewerExtra["expressions"] = config.expressions;
   }
   if (measures.length === 0) measures.push({ kind: "count" });
+
+  // VIEWS 6.2.2: the stashed plugin_config never carries an edit mode — the
+  // lock re-applies on restore, so a round-trip cannot resurrect editing
+  const rawPluginConfig = viewerExtra["plugin_config"];
+  if (typeof rawPluginConfig === "object" && rawPluginConfig !== null) {
+    const { edit_mode: _locked, ...rest } = rawPluginConfig as Record<
+      string,
+      unknown
+    >;
+    if (Object.keys(rest).length > 0) viewerExtra["plugin_config"] = rest;
+    else delete viewerExtra["plugin_config"];
+  }
+
+  // VIEWS 6.2.1: only a USER title round-trips into viewerExtra; a title equal
+  // to the auto-title (or a cleared one) stays out, so titling remains
+  // generator-driven until the user actually types one
+  const autoTitle = specTitle({
+    schema: "ism.pivot.spec/1",
+    dataset: opts.dataset,
+    groupBy,
+    splitBy,
+    measures,
+    filters,
+    track: "explorer",
+  });
+  const savedTitle = config["title"];
+  if (
+    typeof savedTitle === "string" &&
+    savedTitle !== "" &&
+    savedTitle !== autoTitle
+  ) {
+    viewerExtra["title"] = savedTitle;
+  }
 
   return {
     schema: "ism.pivot.spec/1",

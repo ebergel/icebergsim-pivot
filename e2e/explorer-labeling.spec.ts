@@ -28,21 +28,20 @@ test("L5: legend + auto-title track presets; no Edit affordance", async ({
       return viewer.save();
     });
 
-  // deep text of the viewer including nested open shadow roots
-  const viewerDeepText = () =>
+  // the status bar renders the title as a visible <input value=...> in the
+  // viewer's shadow DOM (verified against 3.8.0 — ENGINE_NOTES.md)
+  const visibleTitleValues = () =>
     page.evaluate(() => {
-      const walk = (node: Element | ShadowRoot): string => {
-        let text = "";
-        for (const el of node.querySelectorAll("*")) {
-          if (el.shadowRoot) text += ` ${walk(el.shadowRoot)}`;
-        }
-        return `${node.textContent ?? ""}${text}`;
-      };
       const viewer = document.querySelector("perspective-viewer");
-      return viewer?.shadowRoot ? walk(viewer.shadowRoot) : "";
+      if (!viewer?.shadowRoot) return [];
+      return [...viewer.shadowRoot.querySelectorAll("input")]
+        .filter((i) => i.offsetParent !== null)
+        .map((i) => i.value);
     });
 
-  // header-region text of the datagrid (regular-table thead), shadow-aware
+  // header-region text of the datagrid: the plugin element lives in the
+  // viewer's LIGHT DOM and hosts regular-table in its own shadow root, so
+  // walk the element subtree piercing every open shadow root
   const headerText = () =>
     page.evaluate(() => {
       const collect = (root: Element | ShadowRoot): string => {
@@ -56,7 +55,9 @@ test("L5: legend + auto-title track presets; no Edit affordance", async ({
         return out;
       };
       const viewer = document.querySelector("perspective-viewer");
-      return viewer?.shadowRoot ? collect(viewer.shadowRoot) : "";
+      if (!viewer) return "";
+      const shadow = viewer.shadowRoot ? collect(viewer.shadowRoot) : "";
+      return `${collect(viewer)}${shadow}`;
     });
 
   // ---- E2 active (datagrid)
@@ -73,7 +74,7 @@ test("L5: legend + auto-title track presets; no Edit affordance", async ({
 
   // the status bar visibly shows the auto-title
   await expect(async () => {
-    expect(await viewerDeepText()).toContain(E2_TITLE);
+    expect(await visibleTitleValues()).toContain(E2_TITLE);
   }).toPass({ timeout: 15_000 });
 
   // no Edit affordance anywhere in the grid header region

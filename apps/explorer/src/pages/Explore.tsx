@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactElement } from "react";
 import {
   PivotExplorer,
+  SpecLegend,
   theme,
   type PivotPreset,
   type PivotSpec,
@@ -93,6 +94,9 @@ export function Explore({ data, initialSpec }: ExploreProps): ReactElement {
           <span style={{ fontSize: 11, color: theme.muted }}>copied ✓</span>
         )}
       </div>
+      {/* VIEWS 6.6: self-describing chrome, bound to the LIVE spec — it
+          tracks user drags via onSpecChange, not just presets */}
+      {active && <SpecLegend spec={active} datasetName={data.dataset.name} />}
       <div style={{ flex: 1, minHeight: 0 }}>
         <PivotExplorer
           table={data.table}

@@ -1,11 +1,16 @@
 // Phase 5 gate: viewer config ↔ PivotSpec mapping round-trips (SPEC 2.2).
+// Since spec v1.1 every generated config also carries the auto-title
+// (VIEWS 6.2.1) and the editing lock (VIEWS 6.2.2); both are generator
+// artifacts and never round-trip back into the spec.
 import { describe, expect, it } from "vitest";
 import {
   specToViewerConfig,
   viewerConfigToSpec,
   type ViewerConfig,
 } from "@icebergsim/pivot";
-import type { PivotSpec } from "@icebergsim/pivot-core";
+import { specTitle, type PivotSpec } from "@icebergsim/pivot-core";
+
+const LOCKED = { edit_mode: "READ_ONLY" };
 
 const E1: PivotSpec = {
   schema: "ism.pivot.spec/1",
@@ -90,7 +95,11 @@ describe("config -> spec -> config (opaque extras)", () => {
     const spec = viewerConfigToSpec(config, { dataset: "anc" });
     expect(spec.measures).toEqual([{ kind: "count" }]);
     const forward = specToViewerConfig(spec);
-    expect(forward).toEqual(config);
+    expect(forward).toEqual({
+      ...config,
+      title: specTitle(spec),
+      plugin_config: LOCKED,
+    });
   });
 
   it("preserves free-typed expressions, settings, plugin_config opaquely", () => {
@@ -115,9 +124,11 @@ describe("config -> spec -> config (opaque extras)", () => {
       column: "Steps",
       agg: "avg",
     });
-    // the opaque state round-trips untouched
+    // the opaque state round-trips untouched — except the normative edit
+    // lock (edit_mode EDIT is discarded and re-locked, VIEWS 6.2.2); the
+    // user title survives verbatim
     const forward = specToViewerConfig(spec);
-    expect(forward).toEqual(config);
+    expect(forward).toEqual({ ...config, plugin_config: LOCKED });
   });
 
   it("keeps specs valid when nothing is recognizable", () => {
@@ -133,6 +144,10 @@ describe("config -> spec -> config (opaque extras)", () => {
     };
     const spec = viewerConfigToSpec(config, { dataset: "d" });
     expect(spec.measures.length).toBeGreaterThan(0); // ≥1 measure invariant
-    expect(specToViewerConfig(spec)).toEqual(config);
+    expect(specToViewerConfig(spec)).toEqual({
+      ...config,
+      title: specTitle(spec),
+      plugin_config: LOCKED,
+    });
   });
 });

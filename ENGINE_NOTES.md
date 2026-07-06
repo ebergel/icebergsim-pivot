@@ -4,6 +4,32 @@ Empirical observations about `@finos/perspective@3.8.0`. Verified by running the
 engine, recorded so the loop doesn't re-discover them. The spec (`spec/SPEC.md`)
 always wins on what the numbers must be.
 
+## M2 (spec v1.1) — datagrid editing & viewer title
+
+- **Editing key**: `plugin_config.edit_mode` on the datagrid plugin, values
+  `READ_ONLY | EDIT | SELECT_REGION | SELECT_ROW | SELECT_COLUMN`, default
+  `READ_ONLY` (`edit_mode || "READ_ONLY"` in perspective-viewer-datagrid
+  3.8.0). There is NO `editable` key. In `EDIT` mode cells become
+  `contenteditable` and commits write back through
+  `table.update([...], { port_id: edit_port })` — real writes to the shared
+  Table (the VIEWS 6.2.2 integrity hole).
+- **Edit is only reachable on flat views**: the plugin's internal gate
+  requires `group_by.length === 0 && split_by.length === 0` (and the viewer
+  not `selectable`), so pivoted views (E1/E2) never show the affordance; the
+  exposure is the flat default view (e.g. a fresh upload).
+- **Affordance text**: the toolbar toggle renders "Read Only" / "Edit" /
+  "Row Select" etc. via CSS `content` custom properties
+  (`--edit-mode--*--content`); with the lock in place the literal string
+  "Edit" never appears (verified by L5's deep-DOM sweep).
+- **DOM layout**: `perspective-viewer-datagrid` sits in the viewer's LIGHT
+  DOM and hosts `regular-table` inside its own shadow root — deep-DOM probes
+  must walk element subtrees piercing every open shadow root, not just
+  `viewer.shadowRoot`.
+- **Title display**: `config.title` renders as a visible `<input>` in the
+  viewer's status bar (shadow DOM); its value is not part of `textContent`.
+  Restoring `title` + locked `plugin_config` on non-datagrid plugins
+  (Heatmap) is tolerated — unknown plugin_config keys are ignored.
+
 ## Phase 0 — WASM under Vite (the spike)
 
 - Perspective 3.8 under a bundler needs **explicit WASM init** — the default
