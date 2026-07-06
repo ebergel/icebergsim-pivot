@@ -7,6 +7,9 @@ export default defineConfig({
       provider: "v8",
       include: ["packages/pivot-core/src/**", "packages/pivot-react/src/**"],
       reporter: ["text", "json-summary"],
+      // phases are gated red-before-green; coverage must be measurable
+      // while later-phase cases still fail
+      reportOnFailure: true,
     },
     projects: [
       {

@@ -5,7 +5,8 @@ import { toEngineColumns } from "@icebergsim/pivot-core";
 
 export interface NodeTable {
   size(): Promise<number>;
-  view(config?: object): Promise<{ delete(): Promise<void> }>;
+  schema(): Promise<Record<string, string>>;
+  view(config?: object): Promise<unknown>;
   delete(options?: { lazy?: boolean }): Promise<void>;
   num_views?: () => Promise<number>;
 }

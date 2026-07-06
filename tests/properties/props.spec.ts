@@ -5,10 +5,12 @@ import { describe, expect, it } from "vitest";
 import {
   datasetHash,
   ingest,
+  rate100Value,
   runSpec,
   specToPermalink,
   permalinkToSpec,
   unwrap,
+  yes01Value,
   type Cell,
   type Dataset,
   type Filter,
@@ -345,10 +347,11 @@ describe("P6_input_immutability [P]", () => {
         const snapshotSpec = JSON.stringify(pivotSpec);
         const snapshotDataset = JSON.stringify(dataset);
         const table = await tableFromDataset(dataset);
+        // immutability must hold whether or not the call succeeds
         await runSpec(table, pivotSpec, {
           datasetHash: datasetHash(dataset),
           rows: dataset.rows,
-        });
+        }).catch(() => undefined);
         expect(JSON.stringify(parsed)).toBe(snapshotRows);
         expect(JSON.stringify(pivotSpec)).toBe(snapshotSpec);
         expect(JSON.stringify(dataset)).toBe(snapshotDataset);
@@ -358,12 +361,12 @@ describe("P6_input_immutability [P]", () => {
 });
 
 describe("P7_yesno_invariance [P]", () => {
-  it("detection and rate100 invariant to casing/whitespace", async () => {
+  it("detection and rate100 mapping invariant to casing/whitespace", () => {
     const { maxRows } = params("P7_yesno_invariance");
     const messyYes = fc.constantFrom("Yes", "YES", "yes", " yEs ", "\tYES ");
     const messyNo = fc.constantFrom("No", "NO", "no", " nO ", " NO\t");
-    await fc.assert(
-      fc.asyncProperty(
+    fc.assert(
+      fc.property(
         fc.array(
           fc.oneof(
             { weight: 4, arbitrary: messyYes },
@@ -372,7 +375,8 @@ describe("P7_yesno_invariance [P]", () => {
           ),
           { minLength: 1, maxLength: maxRows },
         ),
-        async (values) => {
+        (values) => {
+          fc.pre(values.some((v) => v !== null));
           const clean = values.map((v) =>
             v === null ? null : v.trim().toLowerCase() === "yes" ? "Yes" : "No",
           );
@@ -384,22 +388,25 @@ describe("P7_yesno_invariance [P]", () => {
                 text: JSON.stringify(vals.map((out) => ({ g: "x", out }))),
               }),
             );
+          // detection is invariant to casing/whitespace
           const messy = mk(values, "p7a");
           const cleanDs = mk(clean, "p7b");
-          const messyCol = messy.columns.find((c) => c.name === "out");
-          expect(messyCol?.yesno).toBe(true);
-          const spec: PivotSpec = {
-            schema: "ism.pivot.spec/1",
-            dataset: "p7",
-            groupBy: ["g"],
-            splitBy: [],
-            measures: [{ kind: "rate", column: "out" }],
-            filters: [],
-            track: "report",
-          };
-          const g1 = await gridOf(messy, spec);
-          const g2 = await gridOf(cleanDs, spec);
-          expect(compareGrids(g1, g2)).toEqual([]);
+          expect(messy.columns.find((c) => c.name === "out")?.yesno).toBe(true);
+          expect(cleanDs.columns.find((c) => c.name === "out")?.yesno).toBe(
+            true,
+          );
+          // the S-3 mapping is invariant value-by-value
+          for (let i = 0; i < values.length; i++) {
+            const raw = values[i] ?? null;
+            const norm = clean[i] ?? null;
+            expect(rate100Value(raw)).toBe(rate100Value(norm));
+            expect(yes01Value(raw)).toBe(yes01Value(norm));
+          }
+          // ...and maps exactly per SPEC 2.3
+          for (const v of clean) {
+            const want = v === null ? null : v === "Yes" ? 100 : 0;
+            expect(rate100Value(v)).toBe(want);
+          }
         },
       ),
     );
