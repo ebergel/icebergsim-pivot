@@ -1,0 +1,161 @@
+{
+ "{\"group_by\":[\"clinic\"],\"columns\":[\"__ism_count__\",\"__ism_m1__\",\"__ism_m2_p__\",\"__ism_m2_n__\",\"__ism_m2_nn__\"],\"aggregates\":{\"__ism_count__\":\"count\",\"__ism_m1__\":\"avg\",\"__ism_m2_p__\":\"avg\",\"__ism_m2_n__\":\"sum\",\"__ism_m2_nn__\":\"sum\"},\"expressions\":{\"__ism_count__\":\"1\",\"__ism_m1__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 100.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_p__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 100.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_n__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 1.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_nn__\":\"if(is_null(\\\"out\\\"), float('nan'), 1.0)\"},\"filter\":[[\"first_visit\",\"==\",\"Yes\"],[\"first_visit\",\"is not null\"]]}": {
+  "__ROW_PATH__": [
+   [],
+   [
+    "A"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "__ism_count__": [
+   7,
+   5,
+   2
+  ],
+  "__ism_m1__": [
+   60,
+   75,
+   0
+  ],
+  "__ism_m2_p__": [
+   60,
+   75,
+   0
+  ],
+  "__ism_m2_n__": [
+   3,
+   3,
+   0
+  ],
+  "__ism_m2_nn__": [
+   5,
+   4,
+   1
+  ]
+ },
+ "{\"group_by\":[\"clinic\"],\"split_by\":[\"step\"],\"columns\":[\"__ism_count__\",\"__ism_m1__\",\"__ism_m2_p__\",\"__ism_m2_n__\",\"__ism_m2_nn__\"],\"aggregates\":{\"__ism_count__\":\"count\",\"__ism_m1__\":\"avg\",\"__ism_m2_p__\":\"avg\",\"__ism_m2_n__\":\"sum\",\"__ism_m2_nn__\":\"sum\"},\"expressions\":{\"__ism_count__\":\"1\",\"__ism_m1__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 100.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_p__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 100.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_n__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 1.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_nn__\":\"if(is_null(\\\"out\\\"), float('nan'), 1.0)\"},\"filter\":[[\"first_visit\",\"==\",\"Yes\"],[\"first_visit\",\"is not null\"]]}": {
+  "__ROW_PATH__": [
+   [],
+   [
+    "A"
+   ],
+   [
+    "B"
+   ]
+  ],
+  "1|__ism_count__": [
+   4,
+   3,
+   1
+  ],
+  "1|__ism_m1__": [
+   33.333333333333336,
+   50,
+   0
+  ],
+  "1|__ism_m2_p__": [
+   33.333333333333336,
+   50,
+   0
+  ],
+  "1|__ism_m2_n__": [
+   1,
+   1,
+   0
+  ],
+  "1|__ism_m2_nn__": [
+   3,
+   2,
+   1
+  ],
+  "2|__ism_count__": [
+   3,
+   2,
+   1
+  ],
+  "2|__ism_m1__": [
+   100,
+   100,
+   null
+  ],
+  "2|__ism_m2_p__": [
+   100,
+   100,
+   null
+  ],
+  "2|__ism_m2_n__": [
+   2,
+   2,
+   0
+  ],
+  "2|__ism_m2_nn__": [
+   2,
+   2,
+   0
+  ]
+ },
+ "{\"group_by\":[\"step\"],\"columns\":[\"__ism_count__\"],\"aggregates\":{\"__ism_count__\":\"count\"},\"expressions\":{\"__ism_count__\":\"1\"},\"filter\":[[\"first_visit\",\"==\",\"Yes\"],[\"first_visit\",\"is not null\"]]}": {
+  "__ROW_PATH__": [
+   [],
+   [
+    1
+   ],
+   [
+    2
+   ]
+  ],
+  "__ism_count__": [
+   7,
+   4,
+   3
+  ]
+ },
+ "{\"group_by\":[\"clinic\"],\"columns\":[\"__ism_count__\",\"__ism_m1__\",\"__ism_m2_p__\",\"__ism_m2_n__\",\"__ism_m2_nn__\"],\"aggregates\":{\"__ism_count__\":\"count\",\"__ism_m1__\":\"avg\",\"__ism_m2_p__\":\"avg\",\"__ism_m2_n__\":\"sum\",\"__ism_m2_nn__\":\"sum\"},\"expressions\":{\"__ism_count__\":\"1\",\"__ism_m1__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 100.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_p__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 100.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_n__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 1.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_nn__\":\"if(is_null(\\\"out\\\"), float('nan'), 1.0)\"},\"filter\":[[\"clinic\",\"==\",\"ZZZ\"],[\"clinic\",\"is not null\"]]}": {
+  "__ROW_PATH__": [
+   []
+  ],
+  "__ism_count__": [
+   0
+  ],
+  "__ism_m1__": [
+   null
+  ],
+  "__ism_m2_p__": [
+   null
+  ],
+  "__ism_m2_n__": [
+   0
+  ],
+  "__ism_m2_nn__": [
+   0
+  ]
+ },
+ "{\"group_by\":[\"clinic\"],\"split_by\":[\"step\"],\"columns\":[\"__ism_count__\",\"__ism_m1__\",\"__ism_m2_p__\",\"__ism_m2_n__\",\"__ism_m2_nn__\"],\"aggregates\":{\"__ism_count__\":\"count\",\"__ism_m1__\":\"avg\",\"__ism_m2_p__\":\"avg\",\"__ism_m2_n__\":\"sum\",\"__ism_m2_nn__\":\"sum\"},\"expressions\":{\"__ism_count__\":\"1\",\"__ism_m1__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 100.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_p__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 100.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_n__\":\"if(is_null(\\\"out\\\"), float('nan'), if(match(\\\"out\\\", '(?i)^\\\\\\\\s*yes\\\\\\\\s*$'), 1.0, if(match(\\\"out\\\", '(?i)^\\\\\\\\s*no\\\\\\\\s*$'), 0.0, float('nan'))))\",\"__ism_m2_nn__\":\"if(is_null(\\\"out\\\"), float('nan'), 1.0)\"},\"filter\":[[\"clinic\",\"==\",\"ZZZ\"],[\"clinic\",\"is not null\"]]}": {
+  "__ROW_PATH__": [
+   []
+  ]
+ },
+ "{\"group_by\":[\"step\"],\"columns\":[\"__ism_count__\"],\"aggregates\":{\"__ism_count__\":\"count\"},\"expressions\":{\"__ism_count__\":\"1\"},\"filter\":[[\"clinic\",\"==\",\"ZZZ\"],[\"clinic\",\"is not null\"]]}": {
+  "__ROW_PATH__": [
+   []
+  ],
+  "__ism_count__": [
+   0
+  ]
+ },
+ "__schema__": {
+  "first_visit": "string",
+  "clinic": "string",
+  "out": "string",
+  "step": "integer"
+ },
+ "__meta__": {
+  "specs": [
+   "worked8_report",
+   "worked8_empty"
+  ],
+  "rows": 8
+ }
+}

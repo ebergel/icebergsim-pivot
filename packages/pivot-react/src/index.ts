@@ -1,48 +1,33 @@
 // @icebergsim/pivot — public API surface (VIEWS 6.5).
-// Phase 1: components are stubbed with NOT_IMPLEMENTED so Tier-A component
-// cases are red for the right reason. Implemented in Phases 4-5.
-
+// Phase 4: Track-2 components are real. Phase 5 (pending): PivotExplorer.
 import type { ReactElement } from "react";
-import type { GridModel, PivotSpec } from "@icebergsim/pivot-core";
+import type { PivotSpec } from "@icebergsim/pivot-core";
 
 export * from "@icebergsim/pivot-core";
+
+export { PivotView, type PivotViewProps, type RendererId } from "./PivotView.js";
+export {
+  HeatmapECharts,
+  type HeatmapEChartsProps,
+} from "./renderers/HeatmapECharts.js";
+export { TableGrid, type TableGridProps } from "./renderers/TableGrid.js";
+export { BarECharts, type BarEChartsProps } from "./renderers/BarECharts.js";
+export {
+  formatCell,
+  formatInt,
+  formatNumber,
+  formatPath,
+  formatPathComponent,
+  formatRate,
+  NULL_GLYPH,
+} from "./format.js";
+export { theme, type Theme } from "./theme.js";
 
 function notImplemented(name: string): Error {
   return new Error(`NOT_IMPLEMENTED: ${name}`);
 }
 
-// ---------------------------------------------------------------- renderers
-
-export interface RendererProps {
-  readonly grid: GridModel;
-  readonly options?: Readonly<Record<string, unknown>>;
-}
-
-export function HeatmapECharts(_props: RendererProps): ReactElement {
-  throw notImplemented("HeatmapECharts");
-}
-
-export function TableGrid(_props: RendererProps): ReactElement {
-  throw notImplemented("TableGrid");
-}
-
-export function BarECharts(_props: RendererProps): ReactElement {
-  throw notImplemented("BarECharts");
-}
-
-// ---------------------------------------------------------------- components
-
-export interface PivotViewProps {
-  readonly table: object;
-  readonly spec: PivotSpec;
-  readonly renderer: "heatmap" | "table" | "bar";
-  readonly rendererOptions?: Readonly<Record<string, unknown>>;
-  readonly onGrid?: (grid: GridModel) => void;
-}
-
-export function PivotView(_props: PivotViewProps): ReactElement {
-  throw notImplemented("PivotView");
-}
+// ---------------------------------------------------------------- Phase 5
 
 export interface PivotExplorerProps {
   readonly table: object;

@@ -26,7 +26,7 @@ export default defineConfig({
           name: "unit-dom",
           environment: "jsdom",
           include: ["tests/components/**/*.spec.{ts,tsx}"],
-          setupFiles: ["tests/setup/fastcheck.ts"],
+          setupFiles: ["tests/setup/fastcheck.ts", "tests/setup/rtl.ts"],
         },
       },
       {
