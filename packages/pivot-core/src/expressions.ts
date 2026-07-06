@@ -59,5 +59,15 @@ export function maxGuardExpression(column: string): string {
   return `if(is_null(${q}), -float('inf'), ${q})`;
 }
 
+/**
+ * Median cast: engine median interpolates but CASTS the result to the column
+ * dtype (integer columns round the interpolated value — verified). float()
+ * keeps the interpolation exact; nulls are excluded by the median view's
+ * is-not-null filter (ENGINE_NOTES.md).
+ */
+export function medianCastExpression(column: string): string {
+  return `float(${quoteColumn(column)})`;
+}
+
 /** Constant-1 column: row counting and groupBy-less aggregation. */
 export const ONE_EXPRESSION = "1";

@@ -30,11 +30,18 @@ always wins on what the numbers must be.
 - **count** counts ALL rows including nulls (matches S-1 natively; count of any
   column = row count of the cell).
 - **sum/avg** skip nulls; all-null cell → engine `null` (matches S-2).
-- **median DOES NOT match S-2** (verified by probe): engine median =
-  `sorted[floor(n/2)]` where nulls sort LAST and ARE COUNTED in `n`. Nulls
-  change the result ([1,2,3]+2 nulls → 3, not 2), and even counts pick the
-  upper middle (no interpolation, [1,2,3,4] → 3, pandas → 2.5). No engine
-  mechanism found for pandas-style median — escalation candidate (7.4).
+- **median (corrected model, two probe rounds).** Engine median =
+  *interpolated* median over values sorted with nulls LAST and COUNTED in
+  position, with the result **cast to the column dtype** — integer columns
+  round the interpolated value ([1,2,3,4] → round(2.5) = 3), which initially
+  masked the interpolation. Two adapter compensations make it exactly match
+  pandas `.median()` (S-2): (1) each median measure gets its OWN view with an
+  `is not null` filter conjunct on the measured column (removes the
+  null-position quirk; groups that vanish from that view are all-null → null);
+  (2) the measured column is aliased through `float("col")` so integer medians
+  keep the interpolated fraction. Verified against goldens b1_m04 and b2_11.
+  (An earlier note here claimed no engine mechanism existed — wrong, based on
+  integer-column probes only.)
 - **__ROW_PATH__** (multi-level group_by): depth-first — `[]` grand total,
   then each level-1 prefix followed by its children: `[[], [N], [N,A], [N,C],
   [S], ...]`. Leaves = paths of length group_by.length; subtotals = shorter.

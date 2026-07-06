@@ -6,6 +6,7 @@ import { structuredError, type StructuredError } from "./errors.js";
 import {
   aliasExpression,
   maxGuardExpression,
+  medianCastExpression,
   minGuardExpression,
   ONE_EXPRESSION,
   notNull01Expression,
@@ -96,16 +97,24 @@ function measureLabel(m: Measure): string {
   }
 }
 
+interface MedianPlan {
+  readonly alias: string;
+  readonly column: string;
+}
+
 interface EnginePlan {
   readonly plans: ReadonlyArray<MeasurePlan>;
   readonly expressions: Readonly<Record<string, string>>;
   readonly aggregates: Readonly<Record<string, string>>;
   readonly columns: ReadonlyArray<string>;
+  /** median measures live in their own is-not-null views (SPEC 2.10) */
+  readonly medians: ReadonlyArray<MedianPlan>;
 }
 
 function planMeasures(spec: PivotSpec): EnginePlan {
   const expressions: Record<string, string> = { [ISM_COUNT]: ONE_EXPRESSION };
   const aggregates: Record<string, string> = { [ISM_COUNT]: "count" };
+  const medians: MedianPlan[] = [];
   const plans: MeasurePlan[] = spec.measures.map((measure, i) => {
     const id = measureId(measure);
     const label = measureLabel(measure);
@@ -119,6 +128,18 @@ function planMeasures(spec: PivotSpec): EnginePlan {
         };
       case "agg": {
         const alias = `__ism_m${i}__`;
+        if (measure.agg === "median") {
+          // engine median counts nulls toward the middle index; a dedicated
+          // view with an is-not-null filter realizes the SPEC 2.10 median
+          // (upper-middle order statistic over non-null values) exactly
+          medians.push({ alias, column: measure.column });
+          return {
+            measure,
+            id,
+            label,
+            aliases: [{ key: "v", alias, aggregate: "median" }],
+          };
+        }
         expressions[alias] =
           measure.agg === "min"
             ? minGuardExpression(measure.column)
@@ -176,6 +197,7 @@ function planMeasures(spec: PivotSpec): EnginePlan {
     expressions,
     aggregates,
     columns: Object.keys(aggregates),
+    medians,
   };
 }
 
@@ -201,21 +223,28 @@ function toEngineFilters(spec: PivotSpec): EngineFilter[] {
 
 // ------------------------------------------------------------------ views
 
+export interface MedianViewConfigs {
+  readonly alias: string;
+  readonly rows: object;
+  readonly split?: object;
+}
+
 export interface EngineViewConfigs {
   readonly rows: object;
   readonly split?: object;
   readonly cols?: object;
+  readonly medians: ReadonlyArray<MedianViewConfigs>;
 }
 
 /** PivotSpec -> the engine view configs runSpec executes (SPEC 2.6). */
 export function toEngineView(spec: PivotSpec): EngineViewConfigs {
-  const { expressions, aggregates, columns } = planMeasures(spec);
+  const { expressions, aggregates, columns, medians } = planMeasures(spec);
   const filter = toEngineFilters(spec);
   const hasGroups = spec.groupBy.length > 0;
+  const hasSplit = spec.splitBy.length > 0;
   const groupBy = hasGroups ? [...spec.groupBy] : [ISM_ALL];
-  const allExpressions = hasGroups
-    ? expressions
-    : { ...expressions, [ISM_ALL]: ONE_EXPRESSION };
+  const constGroup = hasGroups ? {} : { [ISM_ALL]: ONE_EXPRESSION };
+  const allExpressions = { ...expressions, ...constGroup };
 
   const rows = {
     group_by: groupBy,
@@ -224,7 +253,29 @@ export function toEngineView(spec: PivotSpec): EngineViewConfigs {
     expressions: allExpressions,
     filter,
   };
-  if (spec.splitBy.length === 0) return { rows };
+
+  const medianConfigs: MedianViewConfigs[] = medians.map((m) => {
+    const medianExpressions = {
+      ...constGroup,
+      [m.alias]: medianCastExpression(m.column),
+    };
+    const medianBase = {
+      group_by: groupBy,
+      columns: [m.alias],
+      aggregates: { [m.alias]: "median" },
+      expressions: medianExpressions,
+      filter: [...filter, [m.column, "is not null"] as EngineFilter],
+    };
+    return {
+      alias: m.alias,
+      rows: medianBase,
+      ...(hasSplit
+        ? { split: { ...medianBase, split_by: [...spec.splitBy] } }
+        : {}),
+    };
+  });
+
+  if (!hasSplit) return { rows, medians: medianConfigs };
 
   return {
     rows,
@@ -245,6 +296,7 @@ export function toEngineView(spec: PivotSpec): EngineViewConfigs {
       expressions: { [ISM_COUNT]: ONE_EXPRESSION },
       filter,
     },
+    medians: medianConfigs,
   };
 }
 
@@ -287,6 +339,13 @@ export async function runSpec(
     const splitData = configs.split ? await open(configs.split) : undefined;
     const colsData = configs.cols ? await open(configs.cols) : undefined;
 
+    const overlayRows: Record<string, EngineColumns> = {};
+    const overlaySplit: Record<string, EngineColumns> = {};
+    for (const m of configs.medians) {
+      overlayRows[m.alias] = await open(m.rows);
+      if (m.split) overlaySplit[m.alias] = await open(m.split);
+    }
+
     return ok(
       shapeGrid({
         spec,
@@ -294,6 +353,8 @@ export async function runSpec(
         rowsData,
         splitData,
         colsData,
+        overlayRows,
+        overlaySplit,
         meta: { ...meta, specHash: specHash(spec) },
       }),
     );

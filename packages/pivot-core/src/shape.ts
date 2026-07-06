@@ -38,7 +38,19 @@ export interface ShapeInput {
   readonly rowsData: EngineColumns;
   readonly splitData?: EngineColumns | undefined;
   readonly colsData?: EngineColumns | undefined;
-  readonly meta: { readonly datasetHash: string; readonly specHash: string; readonly rows: number };
+  /**
+   * alias -> view data computed with a measure-specific filter (median's
+   * is-not-null views, SPEC 2.10). Aligned to the main views by path key —
+   * a path missing from an overlay means the group has no qualifying rows
+   * (S-2: all-null -> null).
+   */
+  readonly overlayRows?: Readonly<Record<string, EngineColumns>> | undefined;
+  readonly overlaySplit?: Readonly<Record<string, EngineColumns>> | undefined;
+  readonly meta: {
+    readonly datasetHash: string;
+    readonly specHash: string;
+    readonly rows: number;
+  };
 }
 
 /** Engine group label -> canonical path component (SPEC 2.10). */
@@ -75,10 +87,9 @@ function cellForPlan(
   comboIsEmpty: boolean,
 ): Cell | null {
   if (comboIsEmpty) return null; // engine-absent combination (SPEC 2.10)
-  const v = read(
-    (plan.aliases.find((a) => a.key === "v") as MeasurePlan["aliases"][number])
-      .alias,
-  );
+  const vAlias = plan.aliases.find((a) => a.key === "v") as
+    MeasurePlan["aliases"][number];
+  const v = read(vAlias.alias);
   if (plan.measure.kind === "n_of_N") {
     const n = read(
       (plan.aliases.find((a) => a.key === "n") as MeasurePlan["aliases"][number]).alias,
@@ -114,6 +125,16 @@ export function shapeGrid(input: ShapeInput): GridModel {
   const splitIndex = splitData ? indexRowPaths(splitData) : null;
   const colsIndex = colsData ? indexRowPaths(colsData) : null;
 
+  const indexCache = new Map<EngineColumns, IndexedRows>();
+  const indexOf = (data: EngineColumns): IndexedRows => {
+    let idx = indexCache.get(data);
+    if (!idx) {
+      idx = indexRowPaths(data);
+      indexCache.set(data, idx);
+    }
+    return idx;
+  };
+
   const rowPaths =
     groupDepth === 0
       ? []
@@ -123,18 +144,37 @@ export function shapeGrid(input: ShapeInput): GridModel {
       ? []
       : colsIndex.paths.filter((p) => p.length === splitDepth);
 
-  const readAt =
-    (data: EngineColumns, rowIdx: number) =>
-    (column: string): unknown =>
-      (data[column] as ReadonlyArray<unknown> | undefined)?.[rowIdx] ?? null;
-
-  const cellsAtRow = (
-    data: EngineColumns,
-    rowIdx: number,
+  /**
+   * Read all measure cells at one grid position. `context` picks the main
+   * view (rows vs split); measure-specific overlays substitute per alias.
+   */
+  const cellsAtPath = (
+    context: "rows" | "split",
+    pathKey: string,
     columnFor: (alias: string) => string,
   ): (Cell | null)[] => {
-    const read = (alias: string) => readAt(data, rowIdx)(columnFor(alias));
-    const comboIsEmpty = read(ISM_COUNT) === null;
+    const mainData = context === "rows" ? rowsData : splitData;
+    const mainIndex = context === "rows" ? rowsIndex : splitIndex;
+    const overlays =
+      context === "rows" ? input.overlayRows : input.overlaySplit;
+    if (!mainData || !mainIndex) return plans.map(() => null);
+
+    const read = (alias: string): unknown => {
+      const data = overlays?.[alias] ?? mainData;
+      const index = data === mainData ? mainIndex : indexOf(data);
+      const idx = index.byKey.get(pathKey);
+      if (idx === undefined) return null;
+      return (data[columnFor(alias)] as ReadonlyArray<unknown> | undefined)?.[
+        idx
+      ] ?? null;
+    };
+
+    const mainIdx = mainIndex.byKey.get(pathKey);
+    const comboIsEmpty =
+      mainIdx === undefined ||
+      ((mainData[columnFor(ISM_COUNT)] as ReadonlyArray<unknown> | undefined)?.[
+        mainIdx
+      ] ?? null) === null;
     return plans.map((plan) => cellForPlan(plan, read, comboIsEmpty));
   };
 
@@ -145,49 +185,35 @@ export function shapeGrid(input: ShapeInput): GridModel {
       [...colPath.map(splitNameComponent), alias].join("|");
 
   // ---- totals from the no-split rows view
-  const grandIdx = rowsIndex.byKey.get(pathKeyOf([]));
-  const grand =
-    grandIdx === undefined
-      ? plans.map(() => null)
-      : cellsAtRow(rowsData, grandIdx, plainColumn);
-
-  const rowTotals = rowPaths.map((p) => {
-    const idx = rowsIndex.byKey.get(pathKeyOf(p));
-    return idx === undefined
-      ? plans.map(() => null)
-      : cellsAtRow(rowsData, idx, plainColumn);
-  });
+  const grand = cellsAtPath("rows", pathKeyOf([]), plainColumn);
+  const rowTotals = rowPaths.map((p) =>
+    cellsAtPath("rows", pathKeyOf(p), plainColumn),
+  );
 
   // ---- cells and column totals from the split view
   const cellsFor = (
     rowPath: ReadonlyArray<PathComponent>,
   ): (Cell | null)[][] => {
     if (!splitIndex || !splitData) return [];
-    const idx = splitIndex.byKey.get(pathKeyOf(rowPath));
-    return colPaths.map((cp) => {
-      if (idx === undefined) return plans.map(() => null);
-      return cellsAtRow(splitData, idx, splitColumn(cp));
-    });
+    const key = pathKeyOf(rowPath);
+    return colPaths.map((cp) => cellsAtPath("split", key, splitColumn(cp)));
   };
 
   const cells = rowPaths.map((p) => cellsFor(p));
-  const colTotals = colPaths.map((cp) => {
-    if (!splitIndex || !splitData) return plans.map(() => null);
-    const idx = splitIndex.byKey.get(pathKeyOf([]));
-    return idx === undefined
-      ? plans.map(() => null)
-      : cellsAtRow(splitData, idx, splitColumn(cp));
-  });
+  const colTotals = colPaths.map((cp) =>
+    cellsAtPath("split", pathKeyOf([]), splitColumn(cp)),
+  );
 
   // ---- intermediate row totals (SPEC 2.10 subtotals)
   const subtotals: GridSubtotal[] = [];
   for (let depth = 1; depth < groupDepth; depth++) {
     for (const p of rowsIndex.paths.filter((x) => x.length === depth)) {
-      const idx = rowsIndex.byKey.get(pathKeyOf(p)) as number;
       subtotals.push({
         path: p,
         cells: cellsFor(p),
-        total: cellsAtRow(rowsData, idx, plainColumn).map((c) => c as Cell),
+        total: cellsAtPath("rows", pathKeyOf(p), plainColumn).map(
+          (c) => c as Cell,
+        ),
       });
     }
   }
