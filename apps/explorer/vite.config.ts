@@ -1,9 +1,21 @@
+import path from "node:path";
 import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
 // Perspective ships ESM with embedded/self-extracting WASM; esbuild pre-bundling
 // breaks its import.meta.url asset references, so the packages are excluded from
 // optimizeDeps (the documented integration path for Vite).
 export default defineConfig({
+  plugins: [react()],
+  build: {
+    target: "es2022",
+    rollupOptions: {
+      input: {
+        main: path.resolve(import.meta.dirname, "index.html"),
+        spike: path.resolve(import.meta.dirname, "spike.html"),
+      },
+    },
+  },
   optimizeDeps: {
     exclude: [
       "@finos/perspective",
@@ -19,8 +31,5 @@ export default defineConfig({
       "@finos/perspective-viewer-d3fc > d3-svg-legend",
       "@finos/perspective-viewer-d3fc > gradient-parser",
     ],
-  },
-  build: {
-    target: "es2022",
   },
 });

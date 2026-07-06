@@ -7,7 +7,7 @@ test("perspective viewer renders a 3-row table", async ({ page }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (err) => pageErrors.push(String(err)));
 
-  await page.goto("/");
+  await page.goto("/spike.html");
 
   // The spike sets data-spike-loaded once viewer.load(table) resolves.
   await expect(page.locator("body[data-spike-loaded='true']")).toBeAttached({

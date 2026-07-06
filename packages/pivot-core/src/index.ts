@@ -34,6 +34,7 @@ export {
 export { rate100Value, yes01Value } from "./rate.js";
 export {
   notNull01Expression,
+  ONE_EXPRESSION,
   quoteColumn,
   rate100Expression,
   yes01Expression,

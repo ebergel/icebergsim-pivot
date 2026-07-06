@@ -9,6 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@finos/perspective-react": "^3.8.0",
     "@icebergsim/pivot-core": "*",
     "echarts": "^5.6.0",
     "echarts-for-react": "^3.0.6"
