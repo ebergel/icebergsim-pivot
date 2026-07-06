@@ -37,7 +37,11 @@ export async function loadDatasetFromText(
   name: string,
   text: string,
 ): Promise<LoadedDataset> {
-  const dataset = unwrap(ingest({ kind, name, text }));
+  return registerDataset(unwrap(ingest({ kind, name, text })));
+}
+
+/** Ingested dataset (e.g. from the Upload page) -> engine Table + hash. */
+export async function registerDataset(dataset: Dataset): Promise<LoadedDataset> {
   return {
     dataset,
     hash: datasetHash(dataset),

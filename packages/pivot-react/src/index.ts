@@ -28,3 +28,4 @@ export {
   viewerConfigToSpec,
   type ViewerConfig,
 } from "./viewerConfig.js";
+export { loadDataset, type LoadedDataset } from "./loadDataset.js";
