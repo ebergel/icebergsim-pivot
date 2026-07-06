@@ -6,6 +6,8 @@ import react from "@vitejs/plugin-react";
 // breaks its import.meta.url asset references, so the packages are excluded from
 // optimizeDeps (the documented integration path for Vite).
 export default defineConfig({
+  // relative base: the app must serve from a subpath (GitHub Pages)
+  base: "./",
   plugins: [react()],
   build: {
     target: "es2022",

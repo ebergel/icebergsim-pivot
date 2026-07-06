@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -25,7 +25,7 @@ function loadGolden(name: string): Golden {
   ) as Golden;
 }
 
-async function openApp(page: import("@playwright/test").Page): Promise<void> {
+async function openApp(page: Page): Promise<void> {
   await page.goto("/");
   await expect(page.locator("body[data-app-ready='true']")).toBeAttached({
     timeout: 90_000,
@@ -58,6 +58,33 @@ test("D2 — Outcomes (%): clinic × (intervention, step) heatmap, null cells wh
   await expect(heatmap).toHaveAttribute("data-heatmap-cells", String(painted));
   await expect(heatmap).toHaveAttribute("data-heatmap-nulls", String(nulls));
   await expect(page.locator("[data-testid=heatmap] svg")).toBeVisible();
+
+  // every export carries the SPEC 2.9 manifest
+  const readDownload = async (
+    trigger: () => Promise<void>,
+  ): Promise<string> => {
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      trigger(),
+    ]);
+    const stream = await download.createReadStream();
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) chunks.push(chunk as Buffer);
+    return Buffer.concat(chunks).toString("utf-8");
+  };
+
+  const csv = await readDownload(() => page.getByTestId("export-csv").click());
+  expect(csv).toContain("# ism.pivot.manifest/1");
+  expect(csv).toContain('"engine":"@finos/perspective@3.8.0"');
+
+  const svg = await readDownload(() => page.getByTestId("export-svg").click());
+  expect(svg).toContain('<metadata id="ism-pivot-manifest">');
+  expect(svg).toContain("ism.pivot.manifest/1");
+
+  const json = await readDownload(() =>
+    page.getByTestId("export-json").click(),
+  );
+  expect(json).toContain('"schema": "ism.pivot.manifest/1"');
 });
 
 test("D3 — Outcomes (n/N): same parameterization, table renderer", async ({

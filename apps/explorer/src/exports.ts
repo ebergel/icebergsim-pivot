@@ -23,8 +23,12 @@ function raw(x: number | null | undefined): string {
   return x === null || x === undefined ? "" : String(x);
 }
 
-/** GridModel -> CSV. n_of_N measures emit three raw columns (n, N, p). */
-export function gridToCsv(grid: GridModel): string {
+/**
+ * GridModel -> CSV. n_of_N measures emit three raw columns (n, N, p).
+ * When a manifest is given it is appended as a trailing comment line
+ * (SPEC 2.9: every export embeds the reproducibility record).
+ */
+export function gridToCsv(grid: GridModel, manifest?: Manifest): string {
   // one picker per exported column, reading a cell list indexed by measure
   const headers: string[] = [];
   const pickers: ((cells: ReadonlyArray<Cell | null>) => string)[] = [];
@@ -91,7 +95,29 @@ export function gridToCsv(grid: GridModel): string {
     grid.totals.grand,
   );
 
+  if (manifest) {
+    lines.push(`# ism.pivot.manifest/1 ${JSON.stringify(manifest)}`);
+  }
   return lines.join("\n") + "\n";
+}
+
+/**
+ * Native SVG export (P-V4; the ECharts renderer is SVG). The manifest is
+ * embedded as an SVG <metadata> element so the image itself carries the
+ * reproducibility record.
+ */
+export function chartToSvg(
+  chart: { getDataURL(opts?: object): string },
+  manifest: Manifest,
+): string {
+  const dataUrl = chart.getDataURL({ type: "svg" });
+  const svg = decodeURIComponent(dataUrl.replace(/^data:image\/svg\+xml;?[^,]*,/, ""));
+  const metadata = `<metadata id="ism-pivot-manifest">${JSON.stringify(
+    manifest,
+  )
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")}</metadata>`;
+  return svg.replace(/(<svg[^>]*>)/, `$1${metadata}`);
 }
 
 export interface GridExport {

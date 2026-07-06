@@ -2,15 +2,22 @@
 // dataset — pick a yesno outcome, optional visit-style filter; renders
 // D2 (% heatmap) / D3 (n/N table) PivotViews. All numbers are engine
 // aggregates; this page only builds specs and wires exports.
-import { useMemo, useState, type ReactElement } from "react";
+import { useMemo, useRef, useState, type ReactElement } from "react";
 import {
+  buildManifest,
   PivotView,
   theme,
   type GridModel,
   type PivotSpec,
 } from "@icebergsim/pivot";
 import type { LoadedDataset } from "../datasets.js";
-import { downloadText, gridJson, gridToCsv, permalinkFor } from "../exports.js";
+import {
+  chartToSvg,
+  downloadText,
+  gridJson,
+  gridToCsv,
+  permalinkFor,
+} from "../exports.js";
 
 export interface ReportsProps {
   readonly data: LoadedDataset;
@@ -71,6 +78,15 @@ export function Reports({ data, initialSpec }: ReportsProps): ReactElement {
   );
   const [grid, setGrid] = useState<GridModel | null>(null);
   const [permalink, setPermalink] = useState<string | null>(null);
+  const chartRef = useRef<{ getDataURL(opts?: object): string } | null>(null);
+
+  const manifestFor = (s: PivotSpec) =>
+    buildManifest({
+      dataset: data.dataset,
+      spec: s,
+      appVersion: APP_VERSION,
+      createdAt: new Date().toISOString(),
+    });
 
   const spec = useMemo<PivotSpec | null>(() => {
     if (!outcome) return null;
@@ -174,9 +190,15 @@ export function Reports({ data, initialSpec }: ReportsProps): ReactElement {
           <button
             type="button"
             data-testid="export-csv"
-            disabled={!grid}
+            disabled={!grid || !spec}
             onClick={() =>
-              grid && downloadText("report.csv", gridToCsv(grid), "text/csv")
+              grid &&
+              spec &&
+              downloadText(
+                "report.csv",
+                gridToCsv(grid, manifestFor(spec)),
+                "text/csv",
+              )
             }
           >
             CSV
@@ -197,6 +219,24 @@ export function Reports({ data, initialSpec }: ReportsProps): ReactElement {
           >
             JSON
           </button>
+          {mode === "heatmap" && (
+            <button
+              type="button"
+              data-testid="export-svg"
+              disabled={!spec}
+              onClick={() => {
+                const chart = chartRef.current;
+                if (!chart || !spec) return;
+                downloadText(
+                  "report.svg",
+                  chartToSvg(chart, manifestFor(spec)),
+                  "image/svg+xml",
+                );
+              }}
+            >
+              SVG
+            </button>
+          )}
           <button
             type="button"
             data-testid="copy-permalink"
@@ -219,7 +259,13 @@ export function Reports({ data, initialSpec }: ReportsProps): ReactElement {
             table={data.table}
             spec={spec}
             renderer={mode}
-            rendererOptions={{ width: 900, height: 520 }}
+            rendererOptions={{
+              width: 900,
+              height: 520,
+              onReady: (chart: unknown) => {
+                chartRef.current = chart as { getDataURL(opts?: object): string };
+              },
+            }}
             onGrid={setGrid}
             meta={{ datasetHash: data.hash, rows: data.dataset.rows }}
           />
