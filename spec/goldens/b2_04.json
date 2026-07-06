@@ -1,0 +1,435 @@
+{
+ "case": "b2_04",
+ "cells": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "colDims": [],
+ "colPaths": [],
+ "dataset": "synth5k.csv",
+ "measures": [
+  {
+   "id": "count",
+   "kind": "count"
+  }
+ ],
+ "rowDims": [
+  "channel",
+  "region",
+  "product"
+ ],
+ "rowPaths": [
+  [
+   "online",
+   "South",
+   "P1"
+  ],
+  [
+   "online",
+   "South",
+   "P2"
+  ],
+  [
+   "online",
+   "South",
+   "P3"
+  ],
+  [
+   "online",
+   "South",
+   "P4"
+  ],
+  [
+   "online",
+   "South",
+   "P5"
+  ],
+  [
+   "online",
+   "South",
+   "P6"
+  ],
+  [
+   "online",
+   "South",
+   null
+  ],
+  [
+   "phone",
+   "South",
+   "P1"
+  ],
+  [
+   "phone",
+   "South",
+   "P2"
+  ],
+  [
+   "phone",
+   "South",
+   "P3"
+  ],
+  [
+   "phone",
+   "South",
+   "P4"
+  ],
+  [
+   "phone",
+   "South",
+   "P5"
+  ],
+  [
+   "phone",
+   "South",
+   "P6"
+  ],
+  [
+   "phone",
+   "South",
+   null
+  ],
+  [
+   "store",
+   "South",
+   "P1"
+  ],
+  [
+   "store",
+   "South",
+   "P2"
+  ],
+  [
+   "store",
+   "South",
+   "P3"
+  ],
+  [
+   "store",
+   "South",
+   "P4"
+  ],
+  [
+   "store",
+   "South",
+   "P5"
+  ],
+  [
+   "store",
+   "South",
+   "P6"
+  ],
+  [
+   "store",
+   "South",
+   null
+  ],
+  [
+   null,
+   "South",
+   "P1"
+  ],
+  [
+   null,
+   "South",
+   "P2"
+  ],
+  [
+   null,
+   "South",
+   "P3"
+  ],
+  [
+   null,
+   "South",
+   "P4"
+  ],
+  [
+   null,
+   "South",
+   "P5"
+  ],
+  [
+   null,
+   "South",
+   "P6"
+  ],
+  [
+   null,
+   "South",
+   null
+  ]
+ ],
+ "rows": 5000,
+ "schema": "ism.pivot.golden/1",
+ "subtotals": [
+  {
+   "cells": [],
+   "path": [
+    "online"
+   ],
+   "total": [
+    {
+     "v": 373
+    }
+   ]
+  },
+  {
+   "cells": [],
+   "path": [
+    "phone"
+   ],
+   "total": [
+    {
+     "v": 380
+    }
+   ]
+  },
+  {
+   "cells": [],
+   "path": [
+    "store"
+   ],
+   "total": [
+    {
+     "v": 378
+    }
+   ]
+  },
+  {
+   "cells": [],
+   "path": [
+    null
+   ],
+   "total": [
+    {
+     "v": 132
+    }
+   ]
+  },
+  {
+   "cells": [],
+   "path": [
+    "online",
+    "South"
+   ],
+   "total": [
+    {
+     "v": 373
+    }
+   ]
+  },
+  {
+   "cells": [],
+   "path": [
+    "phone",
+    "South"
+   ],
+   "total": [
+    {
+     "v": 380
+    }
+   ]
+  },
+  {
+   "cells": [],
+   "path": [
+    "store",
+    "South"
+   ],
+   "total": [
+    {
+     "v": 378
+    }
+   ]
+  },
+  {
+   "cells": [],
+   "path": [
+    null,
+    "South"
+   ],
+   "total": [
+    {
+     "v": 132
+    }
+   ]
+  }
+ ],
+ "totals": {
+  "col": [],
+  "grand": [
+   {
+    "v": 1263
+   }
+  ],
+  "row": [
+   [
+    {
+     "v": 61
+    }
+   ],
+   [
+    {
+     "v": 53
+    }
+   ],
+   [
+    {
+     "v": 65
+    }
+   ],
+   [
+    {
+     "v": 59
+    }
+   ],
+   [
+    {
+     "v": 56
+    }
+   ],
+   [
+    {
+     "v": 63
+    }
+   ],
+   [
+    {
+     "v": 16
+    }
+   ],
+   [
+    {
+     "v": 62
+    }
+   ],
+   [
+    {
+     "v": 56
+    }
+   ],
+   [
+    {
+     "v": 59
+    }
+   ],
+   [
+    {
+     "v": 57
+    }
+   ],
+   [
+    {
+     "v": 62
+    }
+   ],
+   [
+    {
+     "v": 70
+    }
+   ],
+   [
+    {
+     "v": 14
+    }
+   ],
+   [
+    {
+     "v": 50
+    }
+   ],
+   [
+    {
+     "v": 59
+    }
+   ],
+   [
+    {
+     "v": 59
+    }
+   ],
+   [
+    {
+     "v": 50
+    }
+   ],
+   [
+    {
+     "v": 66
+    }
+   ],
+   [
+    {
+     "v": 74
+    }
+   ],
+   [
+    {
+     "v": 20
+    }
+   ],
+   [
+    {
+     "v": 27
+    }
+   ],
+   [
+    {
+     "v": 21
+    }
+   ],
+   [
+    {
+     "v": 15
+    }
+   ],
+   [
+    {
+     "v": 22
+    }
+   ],
+   [
+    {
+     "v": 20
+    }
+   ],
+   [
+    {
+     "v": 23
+    }
+   ],
+   [
+    {
+     "v": 4
+    }
+   ]
+  ]
+ }
+}

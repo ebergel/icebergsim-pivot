@@ -1,0 +1,75 @@
+{
+ "case": "B1_m06_filter_eq",
+ "cells": [
+  [],
+  [],
+  []
+ ],
+ "colDims": [],
+ "colPaths": [],
+ "dataset": "messy.csv",
+ "measures": [
+  {
+   "id": "count",
+   "kind": "count"
+  },
+  {
+   "id": "sum:amount",
+   "kind": "agg"
+  }
+ ],
+ "rowDims": [
+  "consent"
+ ],
+ "rowPaths": [
+  [
+   "YES"
+  ],
+  [
+   "Yes"
+  ],
+  [
+   null
+  ]
+ ],
+ "rows": 14,
+ "schema": "ism.pivot.golden/1",
+ "subtotals": [],
+ "totals": {
+  "col": [],
+  "grand": [
+   {
+    "v": 5
+   },
+   {
+    "v": 23.25
+   }
+  ],
+  "row": [
+   [
+    {
+     "v": 1
+    },
+    {
+     "v": 1.5
+    }
+   ],
+   [
+    {
+     "v": 3
+    },
+    {
+     "v": 19.25
+    }
+   ],
+   [
+    {
+     "v": 1
+    },
+    {
+     "v": 2.5
+    }
+   ]
+  ]
+ }
+}

@@ -1,0 +1,10 @@
+[
+  { "clinic": "A", "step": 1, "first_visit": "Yes", "out": "Yes" },
+  { "clinic": "A", "step": 1, "first_visit": "Yes", "out": "No" },
+  { "clinic": "A", "step": 1, "first_visit": "Yes", "out": null },
+  { "clinic": "A", "step": 2, "first_visit": "Yes", "out": "Yes" },
+  { "clinic": "A", "step": 2, "first_visit": "Yes", "out": "Yes" },
+  { "clinic": "B", "step": 1, "first_visit": "Yes", "out": "No" },
+  { "clinic": "B", "step": 2, "first_visit": "Yes", "out": null },
+  { "clinic": "B", "step": 2, "first_visit": "No", "out": "Yes" }
+]

@@ -1,0 +1,41 @@
+{
+ "case": "B1_m05_grand_only",
+ "cells": [],
+ "colDims": [],
+ "colPaths": [],
+ "dataset": "messy.csv",
+ "measures": [
+  {
+   "id": "count",
+   "kind": "count"
+  },
+  {
+   "id": "rate:consent",
+   "kind": "rate"
+  },
+  {
+   "id": "sum:amount",
+   "kind": "agg"
+  }
+ ],
+ "rowDims": [],
+ "rowPaths": [],
+ "rows": 14,
+ "schema": "ism.pivot.golden/1",
+ "subtotals": [],
+ "totals": {
+  "col": [],
+  "grand": [
+   {
+    "v": 14
+   },
+   {
+    "v": 53.84615384615385
+   },
+   {
+    "v": 51.0
+   }
+  ],
+  "row": []
+ }
+}

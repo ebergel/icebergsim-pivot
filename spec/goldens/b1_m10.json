@@ -1,0 +1,71 @@
+{
+ "case": "B1_m10_filter_notin_split",
+ "cells": [],
+ "colDims": [
+  "consent"
+ ],
+ "colPaths": [
+  [
+   " NO "
+  ],
+  [
+   "YES"
+  ],
+  [
+   "Yes"
+  ],
+  [
+   "no"
+  ],
+  [
+   null
+  ]
+ ],
+ "dataset": "messy.csv",
+ "measures": [
+  {
+   "id": "count",
+   "kind": "count"
+  }
+ ],
+ "rowDims": [],
+ "rowPaths": [],
+ "rows": 14,
+ "schema": "ism.pivot.golden/1",
+ "subtotals": [],
+ "totals": {
+  "col": [
+   [
+    {
+     "v": 1
+    }
+   ],
+   [
+    {
+     "v": 2
+    }
+   ],
+   [
+    {
+     "v": 3
+    }
+   ],
+   [
+    {
+     "v": 1
+    }
+   ],
+   [
+    {
+     "v": 1
+    }
+   ]
+  ],
+  "grand": [
+   {
+    "v": 8
+   }
+  ],
+  "row": []
+ }
+}

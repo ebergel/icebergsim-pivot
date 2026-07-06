@@ -1,0 +1,82 @@
+{
+ "case": "B1_m04_median_distinct_split",
+ "cells": [],
+ "colDims": [
+  "city"
+ ],
+ "colPaths": [
+  [
+   "Faro"
+  ],
+  [
+   "Lisbon"
+  ],
+  [
+   "Porto"
+  ],
+  [
+   null
+  ]
+ ],
+ "dataset": "messy.csv",
+ "measures": [
+  {
+   "id": "median:amount",
+   "kind": "agg"
+  },
+  {
+   "id": "distinct count:id",
+   "kind": "agg"
+  }
+ ],
+ "rowDims": [],
+ "rowPaths": [],
+ "rows": 14,
+ "schema": "ism.pivot.golden/1",
+ "subtotals": [],
+ "totals": {
+  "col": [
+   [
+    {
+     "v": 3.0
+    },
+    {
+     "v": 3
+    }
+   ],
+   [
+    {
+     "v": 5.875
+    },
+    {
+     "v": 5
+    }
+   ],
+   [
+    {
+     "v": 0.25
+    },
+    {
+     "v": 4
+    }
+   ],
+   [
+    {
+     "v": 5.875
+    },
+    {
+     "v": 2
+    }
+   ]
+  ],
+  "grand": [
+   {
+    "v": 3.5
+   },
+   {
+    "v": 14
+   }
+  ],
+  "row": []
+ }
+}

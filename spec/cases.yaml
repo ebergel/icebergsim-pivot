@@ -1,0 +1,485 @@
+# spec/cases.yaml — canonical acceptance cases (BUILD_PLAN Part 3).
+# SOURCE OF TRUTH. Materialized into Vitest by tests/cases.spec.ts.
+# Never edited to make code pass (CLAUDE.md, the inviolable rule).
+#
+# Golden files live in spec/goldens/, generated ONLY by
+# `uv run oracle/gen_fixtures.py` (byte-frozen; CI runs --check).
+# Values inline below (Tier A) are hand-verified: A1 from BUILD_PLAN 2.5,
+# A2 frozen 2026-07-06 on triple agreement (main-thread hand derivation ==
+# independent S1 subagent derivation == pandas oracle).
+
+schema: ism.pivot.cases/1
+defaults:
+  tolerance: 1.0e-9 # relative, for non-integer measures (S-7); integers exact
+
+cases:
+  # ---------------------------------------------------------------- Tier A
+  - id: A1_worked8_report
+    tier: A
+    description: >
+      Canonical worked example (SPEC 2.5): every leaf cell, margin, and grand
+      total of worked8_report, hand-verified. Pins null-skipping (S-2/S-3),
+      count-vs-N, the empty-cell rule, pooled margins (S-5), filtering.
+    fixture: worked8.csv
+    spec:
+      groupBy: [clinic]
+      splitBy: [step]
+      measures:
+        - { kind: count }
+        - { kind: rate, column: out }
+        - { kind: n_of_N, column: out }
+      filters:
+        - { column: first_visit, op: "==", value: "Yes" }
+    golden: worked8_report.json
+    expect:
+      cells:
+        "A|1": { count: 3, rate: 50, n: 1, N: 2 }
+        "A|2": { count: 2, rate: 100, n: 2, N: 2 }
+        "B|1": { count: 1, rate: 0, n: 0, N: 1 }
+        "B|2": { count: 1, rate: null, n: 0, N: 0 }
+      row_totals:
+        "A": { count: 5, rate: 75, n: 3, N: 4 }
+        "B": { count: 2, rate: 0, n: 0, N: 1 }
+      col_totals:
+        "1": { count: 4, rate: 33.333333333333336, n: 1, N: 3 }
+        "2": { count: 3, rate: 100, n: 2, N: 2 }
+      grand: { count: 7, rate: 60, n: 3, N: 5 }
+
+  - id: A2_worked12_multilevel
+    tier: A
+    description: >
+      Multi-level totals (BUILD_PLAN 3.1 A2). groupBy [district, clinic]
+      pins intermediate __ROW_PATH__ classification and both total levels.
+      Values frozen on dual-derivation + oracle agreement.
+    fixture: worked12.csv
+    spec:
+      groupBy: [district, clinic]
+      splitBy: [step]
+      measures:
+        - { kind: count }
+        - { kind: agg, column: visits, agg: sum }
+        - { kind: agg, column: visits, agg: avg }
+      filters: []
+    golden: worked12_a2.json
+    expect:
+      cells:
+        "N|A|1": { count: 3, sum: 6, avg: 2 }
+        "N|A|2": { count: 2, sum: 5, avg: 5 }
+        "N|C|1": { count: 1, sum: 6, avg: 6 }
+        "N|C|2": { count: 1, sum: 8, avg: 8 }
+        "S|B|1": { count: 1, sum: 4, avg: 4 }
+        "S|B|2": { count: 2, sum: 9, avg: 4.5 }
+        "S|D|1": { count: 1, sum: 10, avg: 10 }
+        "S|D|2": { count: 1, sum: 9, avg: 9 }
+      row_totals:
+        "N|A": { count: 5, sum: 11, avg: 2.75 }
+        "N|C": { count: 2, sum: 14, avg: 7 }
+        "S|B": { count: 3, sum: 13, avg: 4.333333333333333 }
+        "S|D": { count: 2, sum: 19, avg: 9.5 }
+      subtotal_cells:
+        "N|1": { count: 4, sum: 12, avg: 3 }
+        "N|2": { count: 3, sum: 13, avg: 6.5 }
+        "S|1": { count: 2, sum: 14, avg: 7 }
+        "S|2": { count: 3, sum: 18, avg: 6 }
+      subtotal_totals:
+        "N": { count: 7, sum: 25, avg: 4.166666666666667 }
+        "S": { count: 5, sum: 32, avg: 6.4 }
+      col_totals:
+        "1": { count: 6, sum: 26, avg: 4.333333333333333 }
+        "2": { count: 6, sum: 31, avg: 6.2 }
+      grand: { count: 12, sum: 57, avg: 5.181818181818182 }
+
+  - id: A3_messy_ingest
+    tier: A
+    description: >
+      Ingestion exactness (A3): messy.csv produces the exact schema — types,
+      yesno flags, null counts, warnings. Header " score " trims cleanly.
+    fixture: messy.csv
+    expect:
+      rows: 14
+      columns:
+        - { name: id, type: integer, yesno: false, nulls: 0 }
+        - { name: score, type: integer, yesno: false, nulls: 2 }
+        - { name: consent, type: string, yesno: true, nulls: 1 }
+        - { name: visit_date, type: date, yesno: false, nulls: 3 }
+        - { name: all_null, type: string, yesno: false, nulls: 14 }
+        - { name: mixed, type: string, yesno: false, nulls: 1 }
+        - { name: city, type: string, yesno: false, nulls: 2 }
+        - { name: amount, type: float, yesno: false, nulls: 2 }
+      warnings:
+        - { column: mixed, code: W_MIXED_TYPES }
+
+  - id: A4_spec_roundtrip_hashing
+    tier: A
+    description: >
+      PivotSpec -> JSON -> PivotSpec identity; canonical serialization gives
+      key-order-independent specHash; datasetHash stable across load
+      mechanism (worked8.csv vs equivalent worked8.json rows).
+    fixture: worked8.csv
+    fixture_alt: worked8.json
+    spec:
+      groupBy: [clinic]
+      splitBy: [step]
+      measures:
+        - { kind: rate, column: out }
+      filters:
+        - { column: first_visit, op: "==", value: "Yes" }
+
+  - id: A5_parse_error
+    tier: A
+    description: malformed CSV yields E_PARSE with row context, as a value.
+    input_text: "a,b\n1,\"unclosed\n2,3\n"
+    input_kind: csv
+    expect: { error: E_PARSE }
+  - id: A5_unsupported_format
+    tier: A
+    description: non-CSV/JSON source yields E_UNSUPPORTED_FORMAT.
+    input_name: data.parquet
+    expect: { error: E_UNSUPPORTED_FORMAT }
+  - id: A5_empty_data
+    tier: A
+    description: header-only CSV yields E_EMPTY_DATA.
+    input_text: "a,b\n"
+    input_kind: csv
+    expect: { error: E_EMPTY_DATA }
+  - id: A5_no_columns
+    tier: A
+    description: no header row yields E_NO_COLUMNS.
+    input_text: ""
+    input_kind: csv
+    expect: { error: E_NO_COLUMNS }
+  - id: A5_duplicate_columns
+    tier: A
+    description: headers colliding after trim yield E_DUPLICATE_COLUMNS.
+    fixture: messy_dupcols.csv
+    expect: { error: E_DUPLICATE_COLUMNS }
+  - id: A5_too_large
+    tier: A
+    description: rows > rowsMax yields E_TOO_LARGE (limits injected in test).
+    fixture: worked8.csv
+    params: { rowsMax: 5 }
+    expect: { error: E_TOO_LARGE }
+  - id: A5_bad_spec_unknown_column
+    tier: A
+    description: spec referencing a missing column yields E_BAD_SPEC + field.
+    fixture: worked8.csv
+    spec:
+      groupBy: [nonexistent]
+      splitBy: []
+      measures: [{ kind: count }]
+      filters: []
+    expect: { error: E_BAD_SPEC, field: nonexistent }
+  - id: A5_bad_spec_rate_non_yesno
+    tier: A
+    description: rate on a non-yesno column yields E_BAD_SPEC + field.
+    fixture: worked8.csv
+    spec:
+      groupBy: [clinic]
+      splitBy: []
+      measures: [{ kind: rate, column: step }]
+      filters: []
+    expect: { error: E_BAD_SPEC, field: step }
+  - id: A5_engine_error
+    tier: A
+    description: >
+      engine failure (view on a deleted Table) is wrapped as Err E_ENGINE
+      with the spec attached — never a thrown exception across the boundary.
+    fixture: worked8.csv
+    method: deleted_table
+    expect: { error: E_ENGINE }
+
+  - id: A6_null_rendering
+    tier: A
+    description: >
+      S-6: null cell renders as blank/white in the heatmap renderer and as
+      an em dash in the table renderer (jsdom, golden GridModel input).
+    golden: worked8_report.json
+
+  - id: A7_engine_identity
+    tier: A
+    description: >
+      GridModel.meta.engine and manifests carry "@finos/perspective@3.8.0";
+      drift between lockfile and constant fails.
+    engine: "@finos/perspective@3.8.0"
+
+  - id: A8_anc_integrity
+    tier: A
+    description: >
+      Bundled anc.csv.gz: sha256, 218,277 x 16, exact column names, all 9
+      outcome columns yesno.
+    file: apps/explorer/public/data/anc.csv.gz
+    expect:
+      sha256: 7d439fa091db4bc0207a63003ffccd51fd41520dbfbb6b8ae256f9c717f874a7
+      rows: 218277
+      cols: 16
+      columns:
+        [
+          "Clinics",
+          "Year",
+          "Month",
+          "Study Month",
+          "Is Intervention Step",
+          "Steps",
+          "Is First Visit",
+          "Screening: High Blood Pressure",
+          "Screening: Proteinuria",
+          "Screening: Syphilis",
+          "Screening: HIV",
+          "Screening: Anemia",
+          "Treatment: Syphilis",
+          "Treatment: HIV",
+          "Treatment: Worms",
+          "Treatment: Malaria",
+        ]
+      yesno_columns:
+        [
+          "Screening: High Blood Pressure",
+          "Screening: Proteinuria",
+          "Screening: Syphilis",
+          "Screening: HIV",
+          "Screening: Anemia",
+          "Treatment: Syphilis",
+          "Treatment: HIV",
+          "Treatment: Worms",
+          "Treatment: Malaria",
+        ]
+
+  # ---------------------------------------------------------------- Tier P
+  - id: P1_row_order_invariance
+    tier: P
+    description: permuting dataset rows leaves every cell and total unchanged.
+    params: { maxRows: 60, maxCols: 5 }
+  - id: P2_concat_additivity
+    tier: P
+    description: >
+      count/n/N/sum additive under dataset concatenation; pooled rate of
+      A+B lies within [min,max] of the parts when both non-null.
+    params: { maxRows: 60, maxCols: 5 }
+  - id: P3_bounds_and_types
+    tier: P
+    description: >
+      rate/p in [0,100] or null; n <= N <= count per cell; grand count =
+      filtered row count; leaf cell counts sum to grand.
+    params: { maxRows: 60, maxCols: 5 }
+  - id: P4_irrelevant_column_invariance
+    tier: P
+    description: adding an unreferenced column changes nothing in the grid.
+    params: { maxRows: 60, maxCols: 5 }
+  - id: P5_filter_consistency
+    tier: P
+    description: grid(filter=f) equals grid over the pre-filtered dataset.
+    params: { maxRows: 60, maxCols: 5 }
+  - id: P6_input_immutability
+    tier: P
+    description: ingestion and adapter never mutate caller inputs.
+    params: { maxRows: 60, maxCols: 5 }
+  - id: P7_yesno_invariance
+    tier: P
+    description: >
+      yes/no detection and rate100 mapping invariant to value casing and
+      surrounding whitespace.
+    params: { maxRows: 60, maxCols: 5 }
+  - id: P8_permalink_roundtrip
+    tier: P
+    description: spec -> permalink -> spec identity, incl. unicode names.
+    params: { maxRows: 60, maxCols: 5 }
+
+  # ------------------------------------------------- Tier B (B1: messy set)
+  - id: B1_m01_count_by_city
+    tier: B
+    description: count with a null group key.
+    fixture: messy.csv
+    spec:
+      groupBy: [city]
+      splitBy: []
+      measures: [{ kind: count }]
+      filters: []
+    golden: b1_m01.json
+  - id: B1_m02_rate_by_city
+    tier: B
+    description: rate + n_of_N grouped.
+    fixture: messy.csv
+    spec:
+      groupBy: [city]
+      splitBy: []
+      measures:
+        - { kind: rate, column: consent }
+        - { kind: n_of_N, column: consent }
+      filters: []
+    golden: b1_m02.json
+  - id: B1_m03_aggs_by_city
+    tier: B
+    description: sum/avg/min/max on a float column with nulls.
+    fixture: messy.csv
+    spec:
+      groupBy: [city]
+      splitBy: []
+      measures:
+        - { kind: agg, column: amount, agg: sum }
+        - { kind: agg, column: amount, agg: avg }
+        - { kind: agg, column: amount, agg: min }
+        - { kind: agg, column: amount, agg: max }
+      filters: []
+    golden: b1_m03.json
+  - id: B1_m04_median_distinct_split
+    tier: B
+    description: empty groupBy with splitBy; median + distinct count.
+    fixture: messy.csv
+    spec:
+      groupBy: []
+      splitBy: [city]
+      measures:
+        - { kind: agg, column: amount, agg: median }
+        - { kind: agg, column: id, agg: distinct count }
+      filters: []
+    golden: b1_m04.json
+  - id: B1_m05_grand_only
+    tier: B
+    description: empty groupBy AND splitBy — grand-total-only.
+    fixture: messy.csv
+    spec:
+      groupBy: []
+      splitBy: []
+      measures:
+        - { kind: count }
+        - { kind: rate, column: consent }
+        - { kind: agg, column: amount, agg: sum }
+      filters: []
+    golden: b1_m05.json
+  - id: B1_m06_filter_eq
+    tier: B
+    description: == filter; groupBy on the yesno column itself.
+    fixture: messy.csv
+    spec:
+      groupBy: [consent]
+      splitBy: []
+      measures:
+        - { kind: count }
+        - { kind: agg, column: amount, agg: sum }
+      filters:
+        - { column: city, op: "==", value: "Lisbon" }
+    golden: b1_m06.json
+  - id: B1_m07_filter_neq_in
+    tier: B
+    description: "!= and in filters combined."
+    fixture: messy.csv
+    spec:
+      groupBy: [city]
+      splitBy: []
+      measures: [{ kind: count }]
+      filters:
+        - { column: city, op: "!=", value: "Faro" }
+        - { column: id, op: "in", value: [1, 2, 3, 4, 5, 6, 7, 8] }
+    golden: b1_m07.json
+  - id: B1_m08_filter_ranges
+    tier: B
+    description: ">=, <, >, <= filters on numerics."
+    fixture: messy.csv
+    spec:
+      groupBy: [consent]
+      splitBy: []
+      measures:
+        - { kind: count }
+        - { kind: agg, column: amount, agg: avg }
+      filters:
+        - { column: amount, op: ">=", value: 0.5 }
+        - { column: amount, op: "<", value: 10 }
+        - { column: id, op: ">", value: 2 }
+        - { column: id, op: "<=", value: 12 }
+    golden: b1_m08.json
+  - id: B1_m09_filter_null_ops
+    tier: B
+    description: is null / is not null filters.
+    fixture: messy.csv
+    spec:
+      groupBy: [city]
+      splitBy: []
+      measures:
+        - { kind: count }
+        - { kind: rate, column: consent }
+      filters:
+        - { column: visit_date, op: "is not null" }
+        - { column: all_null, op: "is null" }
+    golden: b1_m09.json
+  - id: B1_m10_filter_notin_split
+    tier: B
+    description: not-in filter; empty groupBy with a yesno splitBy.
+    fixture: messy.csv
+    spec:
+      groupBy: []
+      splitBy: [consent]
+      measures: [{ kind: count }]
+      filters:
+        - { column: city, op: "not in", value: ["Porto"] }
+    golden: b1_m10.json
+
+  # ------------------------------------------------------------ Tier B: B2
+  - id: B2_synth5k_differential
+    tier: B
+    description: >
+      Randomized differential (BUILD_PLAN 3.3 B2): seeded 5,000-row synthetic
+      dataset and 12 seeded random specs (frozen in goldens/b2_specs.json,
+      generated only by the oracle, seed 20260706). Goldens b2_00..b2_11.
+    fixture: synth5k.csv
+    specs_file: b2_specs.json
+    golden_prefix: b2_
+
+  # ---------------------------------------------------- Tier B: B3 (slow)
+  - id: B3_anc_r1_proteinuria_first
+    tier: B
+    marks: [slow]
+    description: transcribed preset R1 (Outcomes %) on the full ANC dataset.
+    file: apps/explorer/public/data/anc.csv.gz
+    spec:
+      groupBy: [Clinics]
+      splitBy: [Is Intervention Step, Steps]
+      measures:
+        - { kind: rate, column: "Screening: Proteinuria" }
+      filters:
+        - { column: Is First Visit, op: "==", value: "Yes" }
+    golden: b3_anc_r1.json
+  - id: B3_anc_r2_proteinuria_first
+    tier: B
+    marks: [slow]
+    description: transcribed preset R2 (Outcomes n/N) on the full ANC dataset.
+    file: apps/explorer/public/data/anc.csv.gz
+    spec:
+      groupBy: [Clinics]
+      splitBy: [Is Intervention Step, Steps]
+      measures:
+        - { kind: n_of_N, column: "Screening: Proteinuria" }
+      filters:
+        - { column: Is First Visit, op: "==", value: "Yes" }
+    golden: b3_anc_r2.json
+  - id: B3_anc_agg_study_month
+    tier: B
+    marks: [slow]
+    description: agg spec grouped by Study Month on the full ANC dataset.
+    file: apps/explorer/public/data/anc.csv.gz
+    spec:
+      groupBy: [Study Month]
+      splitBy: []
+      measures:
+        - { kind: count }
+        - { kind: agg, column: Steps, agg: avg }
+        - { kind: agg, column: Clinics, agg: distinct count }
+      filters: []
+    golden: b3_anc_agg.json
+
+  # ------------------------------------------- Tier B: B4/B5 (slow, perf)
+  - id: B4_perf_budgets
+    tier: B
+    marks: [slow]
+    provisional: true
+    description: >
+      SPEC 2.8 budgets. provisional:true until first CI measurement, then
+      frozen (numbers may be tuned to measured CI reality; structure may not).
+    budgets:
+      anc_load_ms: 5000
+      report_view_ms: 1500
+  - id: B5_view_lifecycle
+    tier: B
+    marks: [slow]
+    description: create/dispose 100 views; live view count returns to baseline.
+    fixture: worked8.csv
+    params: { iterations: 100 }

@@ -1,0 +1,9 @@
+clinic,step,first_visit,out
+A,1,Yes,Yes
+A,1,Yes,No
+A,1,Yes,
+A,2,Yes,Yes
+A,2,Yes,Yes
+B,1,Yes,No
+B,2,Yes,
+B,2,No,Yes

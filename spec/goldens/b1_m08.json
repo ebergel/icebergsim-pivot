@@ -1,0 +1,111 @@
+{
+ "case": "B1_m08_filter_ranges",
+ "cells": [
+  [],
+  [],
+  [],
+  [],
+  [],
+  []
+ ],
+ "colDims": [],
+ "colPaths": [],
+ "dataset": "messy.csv",
+ "measures": [
+  {
+   "id": "count",
+   "kind": "count"
+  },
+  {
+   "id": "avg:amount",
+   "kind": "agg"
+  }
+ ],
+ "rowDims": [
+  "consent"
+ ],
+ "rowPaths": [
+  [
+   " NO "
+  ],
+  [
+   "No"
+  ],
+  [
+   "YES"
+  ],
+  [
+   "no"
+  ],
+  [
+   "yes"
+  ],
+  [
+   null
+  ]
+ ],
+ "rows": 14,
+ "schema": "ism.pivot.golden/1",
+ "subtotals": [],
+ "totals": {
+  "col": [],
+  "grand": [
+   {
+    "v": 6
+   },
+   {
+    "v": 4.041666666666667
+   }
+  ],
+  "row": [
+   [
+    {
+     "v": 1
+    },
+    {
+     "v": 0.5
+    }
+   ],
+   [
+    {
+     "v": 1
+    },
+    {
+     "v": 7.75
+    }
+   ],
+   [
+    {
+     "v": 1
+    },
+    {
+     "v": 3.0
+    }
+   ],
+   [
+    {
+     "v": 1
+    },
+    {
+     "v": 6.5
+    }
+   ],
+   [
+    {
+     "v": 1
+    },
+    {
+     "v": 4.0
+    }
+   ],
+   [
+    {
+     "v": 1
+    },
+    {
+     "v": 2.5
+    }
+   ]
+  ]
+ }
+}

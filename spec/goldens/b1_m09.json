@@ -1,0 +1,87 @@
+{
+ "case": "B1_m09_filter_null_ops",
+ "cells": [
+  [],
+  [],
+  [],
+  []
+ ],
+ "colDims": [],
+ "colPaths": [],
+ "dataset": "messy.csv",
+ "measures": [
+  {
+   "id": "count",
+   "kind": "count"
+  },
+  {
+   "id": "rate:consent",
+   "kind": "rate"
+  }
+ ],
+ "rowDims": [
+  "city"
+ ],
+ "rowPaths": [
+  [
+   "Faro"
+  ],
+  [
+   "Lisbon"
+  ],
+  [
+   "Porto"
+  ],
+  [
+   null
+  ]
+ ],
+ "rows": 14,
+ "schema": "ism.pivot.golden/1",
+ "subtotals": [],
+ "totals": {
+  "col": [],
+  "grand": [
+   {
+    "v": 11
+   },
+   {
+    "v": 40.0
+   }
+  ],
+  "row": [
+   [
+    {
+     "v": 2
+    },
+    {
+     "v": 0.0
+    }
+   ],
+   [
+    {
+     "v": 3
+    },
+    {
+     "v": 100.0
+    }
+   ],
+   [
+    {
+     "v": 4
+    },
+    {
+     "v": 25.0
+    }
+   ],
+   [
+    {
+     "v": 2
+    },
+    {
+     "v": 50.0
+    }
+   ]
+  ]
+ }
+}

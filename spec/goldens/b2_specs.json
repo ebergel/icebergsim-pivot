@@ -1,0 +1,328 @@
+[
+ {
+  "filters": [
+   {
+    "column": "qty",
+    "op": ">",
+    "value": 27
+   },
+   {
+    "column": "happy",
+    "op": "is not null"
+   }
+  ],
+  "groupBy": [
+   "product"
+  ],
+  "id": "b2_00",
+  "measures": [
+   {
+    "column": "happy",
+    "kind": "n_of_N"
+   },
+   {
+    "kind": "count"
+   },
+   {
+    "agg": "sum",
+    "column": "qty",
+    "kind": "agg"
+   }
+  ],
+  "splitBy": [
+   "channel",
+   "region"
+  ]
+ },
+ {
+  "filters": [
+   {
+    "column": "happy",
+    "op": "is not null"
+   },
+   {
+    "column": "qty",
+    "op": ">",
+    "value": 33
+   }
+  ],
+  "groupBy": [
+   "product",
+   "region"
+  ],
+  "id": "b2_01",
+  "measures": [
+   {
+    "column": "happy",
+    "kind": "n_of_N"
+   }
+  ],
+  "splitBy": [
+   "channel"
+  ]
+ },
+ {
+  "filters": [
+   {
+    "column": "price",
+    "op": "<=",
+    "value": 188.88
+   }
+  ],
+  "groupBy": [
+   "product"
+  ],
+  "id": "b2_02",
+  "measures": [
+   {
+    "column": "happy",
+    "kind": "rate"
+   },
+   {
+    "column": "happy",
+    "kind": "n_of_N"
+   }
+  ],
+  "splitBy": [
+   "channel"
+  ]
+ },
+ {
+  "filters": [],
+  "groupBy": [
+   "channel"
+  ],
+  "id": "b2_03",
+  "measures": [
+   {
+    "kind": "count"
+   },
+   {
+    "column": "happy",
+    "kind": "n_of_N"
+   }
+  ],
+  "splitBy": []
+ },
+ {
+  "filters": [
+   {
+    "column": "region",
+    "op": "==",
+    "value": "South"
+   }
+  ],
+  "groupBy": [
+   "channel",
+   "region",
+   "product"
+  ],
+  "id": "b2_04",
+  "measures": [
+   {
+    "kind": "count"
+   }
+  ],
+  "splitBy": []
+ },
+ {
+  "filters": [
+   {
+    "column": "product",
+    "op": "!=",
+    "value": "P5"
+   },
+   {
+    "column": "qty",
+    "op": ">",
+    "value": 25
+   }
+  ],
+  "groupBy": [
+   "product",
+   "channel",
+   "region"
+  ],
+  "id": "b2_05",
+  "measures": [
+   {
+    "kind": "count"
+   },
+   {
+    "column": "happy",
+    "kind": "n_of_N"
+   },
+   {
+    "agg": "min",
+    "column": "score",
+    "kind": "agg"
+   }
+  ],
+  "splitBy": []
+ },
+ {
+  "filters": [
+   {
+    "column": "product",
+    "op": "!=",
+    "value": "P3"
+   }
+  ],
+  "groupBy": [
+   "region",
+   "channel",
+   "product"
+  ],
+  "id": "b2_06",
+  "measures": [
+   {
+    "agg": "max",
+    "column": "score",
+    "kind": "agg"
+   },
+   {
+    "column": "happy",
+    "kind": "n_of_N"
+   },
+   {
+    "kind": "count"
+   }
+  ],
+  "splitBy": []
+ },
+ {
+  "filters": [
+   {
+    "column": "price",
+    "op": "<=",
+    "value": 402.64
+   }
+  ],
+  "groupBy": [
+   "region",
+   "channel",
+   "product"
+  ],
+  "id": "b2_07",
+  "measures": [
+   {
+    "column": "happy",
+    "kind": "n_of_N"
+   },
+   {
+    "column": "happy",
+    "kind": "rate"
+   },
+   {
+    "agg": "max",
+    "column": "score",
+    "kind": "agg"
+   }
+  ],
+  "splitBy": []
+ },
+ {
+  "filters": [
+   {
+    "column": "happy",
+    "op": "is not null"
+   }
+  ],
+  "groupBy": [
+   "channel",
+   "product"
+  ],
+  "id": "b2_08",
+  "measures": [
+   {
+    "column": "happy",
+    "kind": "n_of_N"
+   },
+   {
+    "kind": "count"
+   },
+   {
+    "column": "happy",
+    "kind": "rate"
+   }
+  ],
+  "splitBy": []
+ },
+ {
+  "filters": [
+   {
+    "column": "happy",
+    "op": "is not null"
+   }
+  ],
+  "groupBy": [],
+  "id": "b2_09",
+  "measures": [
+   {
+    "agg": "max",
+    "column": "price",
+    "kind": "agg"
+   },
+   {
+    "column": "happy",
+    "kind": "n_of_N"
+   }
+  ],
+  "splitBy": [
+   "channel"
+  ]
+ },
+ {
+  "filters": [
+   {
+    "column": "channel",
+    "op": "in",
+    "value": [
+     "online",
+     "phone"
+    ]
+   },
+   {
+    "column": "product",
+    "op": "!=",
+    "value": "P2"
+   }
+  ],
+  "groupBy": [
+   "channel",
+   "region",
+   "product"
+  ],
+  "id": "b2_10",
+  "measures": [
+   {
+    "column": "happy",
+    "kind": "rate"
+   }
+  ],
+  "splitBy": []
+ },
+ {
+  "filters": [],
+  "groupBy": [],
+  "id": "b2_11",
+  "measures": [
+   {
+    "column": "happy",
+    "kind": "n_of_N"
+   },
+   {
+    "column": "happy",
+    "kind": "rate"
+   },
+   {
+    "agg": "median",
+    "column": "price",
+    "kind": "agg"
+   }
+  ],
+  "splitBy": [
+   "product"
+  ]
+ }
+]

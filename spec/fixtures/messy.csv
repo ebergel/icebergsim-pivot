@@ -1,0 +1,15 @@
+id, score ,consent,visit_date,all_null,mixed,city,amount
+1,10,YES,2024-01-15,,12,Lisbon,1.5
+2,20,no,2024-02-01,NA,abc,Porto,-2.25
+3,30,Yes,,N/A,3.5,Lisbon,10
+4,NA, NO ,2024-02-14,,x,Faro,0.5
+5,50,yes,2024-03-01,null,NA,null,4
+6,60,nO,2024-03-10,,7,Porto,
+7,70,,2024-04-02,NA,08,Lisbon,2.5
+8,80,YES,,,9.0.1,Faro,3
+9,N/A,No,2024-04-20,N/A,5,,7.75
+10,100,yes,2024-05-05,,y,Porto,0.25
+11,110,Yes,2024-05-18,null,-4,Lisbon,
+12,120,no,2024-06-01,,z1,Faro,6.5
+13,130,NO,2024-06-15,NA,0,Porto,8
+14,140,Yes,,,+2,Lisbon,9.25

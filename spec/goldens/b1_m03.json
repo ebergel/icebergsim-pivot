@@ -1,0 +1,125 @@
+{
+ "case": "B1_m03_aggs_by_city",
+ "cells": [
+  [],
+  [],
+  [],
+  []
+ ],
+ "colDims": [],
+ "colPaths": [],
+ "dataset": "messy.csv",
+ "measures": [
+  {
+   "id": "sum:amount",
+   "kind": "agg"
+  },
+  {
+   "id": "avg:amount",
+   "kind": "agg"
+  },
+  {
+   "id": "min:amount",
+   "kind": "agg"
+  },
+  {
+   "id": "max:amount",
+   "kind": "agg"
+  }
+ ],
+ "rowDims": [
+  "city"
+ ],
+ "rowPaths": [
+  [
+   "Faro"
+  ],
+  [
+   "Lisbon"
+  ],
+  [
+   "Porto"
+  ],
+  [
+   null
+  ]
+ ],
+ "rows": 14,
+ "schema": "ism.pivot.golden/1",
+ "subtotals": [],
+ "totals": {
+  "col": [],
+  "grand": [
+   {
+    "v": 51.0
+   },
+   {
+    "v": 4.25
+   },
+   {
+    "v": -2.25
+   },
+   {
+    "v": 10.0
+   }
+  ],
+  "row": [
+   [
+    {
+     "v": 10.0
+    },
+    {
+     "v": 3.3333333333333335
+    },
+    {
+     "v": 0.5
+    },
+    {
+     "v": 6.5
+    }
+   ],
+   [
+    {
+     "v": 23.25
+    },
+    {
+     "v": 5.8125
+    },
+    {
+     "v": 1.5
+    },
+    {
+     "v": 10.0
+    }
+   ],
+   [
+    {
+     "v": 6.0
+    },
+    {
+     "v": 2.0
+    },
+    {
+     "v": -2.25
+    },
+    {
+     "v": 8.0
+    }
+   ],
+   [
+    {
+     "v": 11.75
+    },
+    {
+     "v": 5.875
+    },
+    {
+     "v": 4.0
+    },
+    {
+     "v": 7.75
+    }
+   ]
+  ]
+ }
+}

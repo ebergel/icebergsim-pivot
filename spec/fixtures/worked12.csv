@@ -1,0 +1,13 @@
+district,clinic,step,first_visit,out,visits
+N,A,1,Yes,Yes,3
+N,A,1,Yes,No,1
+N,A,1,Yes,,2
+N,A,2,Yes,Yes,5
+N,A,2,Yes,Yes,
+S,B,1,Yes,No,4
+S,B,2,Yes,,2
+S,B,2,No,Yes,7
+N,C,1,Yes,Yes,6
+N,C,2,No,No,8
+S,D,1,No,Yes,10
+S,D,2,Yes,No,9

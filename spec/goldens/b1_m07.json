@@ -1,0 +1,50 @@
+{
+ "case": "B1_m07_filter_neq_in",
+ "cells": [
+  [],
+  []
+ ],
+ "colDims": [],
+ "colPaths": [],
+ "dataset": "messy.csv",
+ "measures": [
+  {
+   "id": "count",
+   "kind": "count"
+  }
+ ],
+ "rowDims": [
+  "city"
+ ],
+ "rowPaths": [
+  [
+   "Lisbon"
+  ],
+  [
+   "Porto"
+  ]
+ ],
+ "rows": 14,
+ "schema": "ism.pivot.golden/1",
+ "subtotals": [],
+ "totals": {
+  "col": [],
+  "grand": [
+   {
+    "v": 5
+   }
+  ],
+  "row": [
+   [
+    {
+     "v": 3
+    }
+   ],
+   [
+    {
+     "v": 2
+    }
+   ]
+  ]
+ }
+}
