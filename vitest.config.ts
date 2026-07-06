@@ -1,0 +1,40 @@
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  test: {
+    passWithNoTests: true,
+    coverage: {
+      provider: "v8",
+      include: ["packages/pivot-core/src/**", "packages/pivot-react/src/**"],
+      reporter: ["text", "json-summary"],
+    },
+    projects: [
+      {
+        test: {
+          name: "unit",
+          environment: "node",
+          include: ["tests/**/*.spec.ts"],
+          exclude: ["tests/components/**", "tests/slow/**"],
+          setupFiles: ["tests/setup/fastcheck.ts"],
+        },
+      },
+      {
+        test: {
+          name: "unit-dom",
+          environment: "jsdom",
+          include: ["tests/components/**/*.spec.{ts,tsx}"],
+          setupFiles: ["tests/setup/fastcheck.ts"],
+        },
+      },
+      {
+        test: {
+          name: "slow",
+          environment: "node",
+          include: ["tests/slow/**/*.spec.ts"],
+          setupFiles: ["tests/setup/fastcheck.ts"],
+          testTimeout: 120_000,
+        },
+      },
+    ],
+  },
+});
