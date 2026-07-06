@@ -9,6 +9,7 @@ export * from "./types.js";
 export { ingest, type IngestOptions, type IngestSource } from "./ingest/ingest.js";
 export { parseCsv, type RawTable } from "./ingest/csv.js";
 export { parseJson, type RawJsonTable } from "./ingest/json.js";
+export type { RawValue } from "./ingest/infer.js";
 export {
   canonicalJson,
   canonicalSpecJson,
@@ -30,6 +31,7 @@ export {
   type EngineTable,
   type EngineView,
   type EngineViewConfigs,
+  type MedianViewConfigs,
 } from "./adapter.js";
 export { rate100Value, yes01Value } from "./rate.js";
 export {
@@ -39,6 +41,12 @@ export {
   rate100Expression,
   yes01Expression,
 } from "./expressions.js";
-export { pathLabel, shapeGrid, type MeasurePlan } from "./shape.js";
+export {
+  pathLabel,
+  shapeGrid,
+  type EngineColumns,
+  type MeasurePlan,
+  type ShapeInput,
+} from "./shape.js";
 
 export const PIVOT_CORE_VERSION = "0.0.0";

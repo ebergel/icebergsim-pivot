@@ -13,5 +13,12 @@
     "@icebergsim/pivot-core": "*",
     "echarts": "^5.6.0",
     "echarts-for-react": "^3.0.6"
+  },
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && api-extractor run --local && rm -rf dist/types"
+  },
+  "peerDependencies": {
+    "react": "^18",
+    "react-dom": "^18"
   }
 }

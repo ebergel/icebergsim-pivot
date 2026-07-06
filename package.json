@@ -18,12 +18,13 @@
     "e2e": "playwright test",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p packages/pivot-core && tsc --noEmit -p packages/pivot-react && tsc --noEmit -p apps/explorer && tsc --noEmit -p tsconfig.tests.json",
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm run build -w packages/pivot-react && npm run build -w apps/explorer && npm run build -w examples/minimal-host",
     "dev": "npm run dev -w apps/explorer"
   },
   "devDependencies": {
     "@eslint/js": "^9.30.0",
     "@finos/perspective": "3.8.0",
+    "@microsoft/api-extractor": "^7.58.9",
     "@playwright/test": "^1.61.1",
     "@testing-library/react": "^16.3.2",
     "@types/js-yaml": "^4.0.9",

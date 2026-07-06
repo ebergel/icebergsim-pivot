@@ -12,10 +12,17 @@ export default defineConfig({
     {
       name: "dev",
       use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:5173" },
+      testIgnore: /minimal-host/,
     },
     {
       name: "build",
       use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:4173" },
+      testIgnore: /minimal-host/,
+    },
+    {
+      name: "host",
+      use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:4174" },
+      testMatch: /minimal-host/,
     },
   ],
   webServer: [
@@ -29,6 +36,15 @@ export default defineConfig({
       command:
         "npm run build -w apps/explorer && npm run preview -w apps/explorer -- --port 4173 --strictPort",
       url: "http://localhost:4173",
+      reuseExistingServer: !CI,
+      timeout: 300_000,
+    },
+    {
+      // embeddability proof: build the LIBRARY, then the host that consumes
+      // the built artifact, then serve the host's production build
+      command:
+        "npm run build -w packages/pivot-react && npm run check -w examples/minimal-host && npm run build -w examples/minimal-host && npm run preview -w examples/minimal-host -- --port 4174 --strictPort",
+      url: "http://localhost:4174",
       reuseExistingServer: !CI,
       timeout: 300_000,
     },

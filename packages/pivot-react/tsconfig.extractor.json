@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.build.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@icebergsim/pivot-core": ["dist/types/pivot-core/src/index.d.ts"]
+    }
+  }
+}

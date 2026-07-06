@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["vite/client"],
+    "baseUrl": ".",
+    "paths": {
+      "@icebergsim/pivot": ["../../packages/pivot-react/dist/index.d.ts"]
+    }
+  },
+  "include": ["src", "vite.config.ts"]
+}
