@@ -88,33 +88,62 @@ function registerB4(c: CaseYaml): void {
 
 function registerB5(c: CaseYaml): void {
   it("create/dispose views returns live-view count to baseline", async () => {
+    // The 3.8.0 engine exposes no view census (ENGINE_NOTES.md), so the
+    // live-view count is tracked at the Table boundary: every view() must be
+    // matched by a delete() once the adapter is done.
     const name = c.fixture as string;
-    const ds = unwrap(
-      ingest({ kind: "csv", name, text: fixtureText(name) }),
-    );
+    const ds = unwrap(ingest({ kind: "csv", name, text: fixtureText(name) }));
     const table = await tableFromDataset(ds);
     const iterations = c.params?.["iterations"] ?? 100;
 
-    const countViews = async (): Promise<number> => {
-      const t = table as unknown as { num_views?: () => Promise<number> };
-      if (typeof t.num_views !== "function") {
-        throw new Error(
-          "live-view introspection unavailable — resolve in Phase 3 (ENGINE_NOTES)",
-        );
-      }
-      return t.num_views();
-    };
-
-    const baseline = await countViews();
-    for (let i = 0; i < iterations; i++) {
-      const view = await (
-        table as unknown as {
-          view(cfg: object): Promise<{ delete(): Promise<void> }>;
+    let live = 0;
+    let created = 0;
+    const rawView = table.view.bind(table);
+    const counting = new Proxy(table, {
+      get(target, prop, receiver) {
+        if (prop === "view") {
+          return async (cfg?: object) => {
+            const view = await rawView(cfg);
+            live += 1;
+            created += 1;
+            const rawDelete = view.delete.bind(view);
+            return new Proxy(view, {
+              get(vt, vprop, vrecv) {
+                if (vprop === "delete") {
+                  return async () => {
+                    live -= 1;
+                    return rawDelete();
+                  };
+                }
+                return Reflect.get(vt, vprop, vrecv) as unknown;
+              },
+            });
+          };
         }
-      ).view({ group_by: ["clinic"] });
-      await view.delete();
+        return Reflect.get(target, prop, receiver) as unknown;
+      },
+    });
+
+    const spec = toPivotSpec(
+      {
+        groupBy: ["clinic"],
+        splitBy: ["step"],
+        measures: [{ kind: "count" }, { kind: "rate", column: "out" }],
+        filters: [],
+      },
+      ds.name,
+    );
+    const baseline = live;
+    for (let i = 0; i < iterations; i++) {
+      unwrap(
+        await runSpec(counting, spec, {
+          datasetHash: datasetHash(ds),
+          rows: ds.rows,
+        }),
+      );
     }
-    expect(await countViews()).toBe(baseline);
+    expect(created).toBeGreaterThanOrEqual(iterations);
+    expect(live).toBe(baseline);
   });
 }
 

@@ -23,21 +23,21 @@ export {
   type PermalinkPayload,
 } from "./permalink.js";
 export { buildManifest } from "./manifest.js";
-export { runSpec, toEngineColumns, type EngineTable } from "./adapter.js";
+export {
+  runSpec,
+  toEngineColumns,
+  toEngineView,
+  type EngineTable,
+  type EngineView,
+  type EngineViewConfigs,
+} from "./adapter.js";
 export { rate100Value, yes01Value } from "./rate.js";
-
-function notImplemented(name: string): Error {
-  return new Error(`NOT_IMPLEMENTED: ${name}`);
-}
-
-// ---------------------------------------------------------------- Phase 3
-
-export function rate100Expression(_column: string): string {
-  throw notImplemented("rate100Expression");
-}
-
-export function yes01Expression(_column: string): string {
-  throw notImplemented("yes01Expression");
-}
+export {
+  notNull01Expression,
+  quoteColumn,
+  rate100Expression,
+  yes01Expression,
+} from "./expressions.js";
+export { pathLabel, shapeGrid, type MeasurePlan } from "./shape.js";
 
 export const PIVOT_CORE_VERSION = "0.0.0";

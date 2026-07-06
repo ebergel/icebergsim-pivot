@@ -3,12 +3,16 @@ import perspective from "@finos/perspective/node";
 import type { Dataset } from "@icebergsim/pivot-core";
 import { toEngineColumns } from "@icebergsim/pivot-core";
 
+export interface NodeView {
+  to_columns(): Promise<Record<string, unknown[]>>;
+  delete(): Promise<void>;
+}
+
 export interface NodeTable {
   size(): Promise<number>;
   schema(): Promise<Record<string, string>>;
-  view(config?: object): Promise<unknown>;
+  view(config?: object): Promise<NodeView>;
   delete(options?: { lazy?: boolean }): Promise<void>;
-  num_views?: () => Promise<number>;
 }
 
 /**

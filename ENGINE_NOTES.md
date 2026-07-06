@@ -25,6 +25,48 @@ always wins on what the numbers must be.
 - Headless Chromium logs `Unknown browser detected. Some features may not work` —
   benign in the smoke test.
 
+## Phase 3 — verified aggregation/expression behavior (@finos/perspective@3.8.0, Node)
+
+- **count** counts ALL rows including nulls (matches S-1 natively; count of any
+  column = row count of the cell).
+- **sum/avg** skip nulls; all-null cell → engine `null` (matches S-2).
+- **median DOES NOT match S-2** (verified by probe): engine median =
+  `sorted[floor(n/2)]` where nulls sort LAST and ARE COUNTED in `n`. Nulls
+  change the result ([1,2,3]+2 nulls → 3, not 2), and even counts pick the
+  upper middle (no interpolation, [1,2,3,4] → 3, pandas → 2.5). No engine
+  mechanism found for pandas-style median — escalation candidate (7.4).
+- **__ROW_PATH__** (multi-level group_by): depth-first — `[]` grand total,
+  then each level-1 prefix followed by its children: `[[], [N], [N,A], [N,C],
+  [S], ...]`. Leaves = paths of length group_by.length; subtotals = shorter.
+  Null group key appears as JSON `null`, sorted last. Integer keys are JSON
+  numbers; DATE keys are epoch millis (don't group dates without labeling).
+- **split_by** columns named `path.join("|") + "|" + column` (null split value
+  → literal string "null" in the name; our null-token normalization removes
+  ambiguity). `[]` row of a split view = per-column (col-total) aggregates.
+  Values containing "|" would ambiguate name parsing — out of v0 scope.
+- **Empty row×col combos**: engine emits `null` for every aggregate incl.
+  count (never 0). Adapter uses an always-included row-count column to
+  distinguish "empty combo" (cell → null) from "all-null values" (cell with
+  v null / n=N=0).
+- **split_by WITHOUT group_by is unaggregated** (raw rows split into columns).
+  For grand-only / groupBy-less aggregation, group by a constant expression
+  (`__ism_all__: 1`) and read the `[]` row.
+- **No across-columns row totals in a split view** — totals.row/subtotal
+  totals/grand come from a SECOND view with the same group_by/filter and no
+  split_by.
+- **Expressions**: `null` literal only type-checks when other branches are
+  float (use `100.0`, `0.0`); `float('nan')` reliably yields null. `trim()`
+  does NOT exist; `lower()` and `match(col, 'regex')` do (Rust regex, `(?i)`
+  works; write `\s` as `\\s` inside the ExprTK single-quoted literal).
+  `match(null, ...)` → null, and a null condition in `if()` takes the TRUE
+  branch — ALWAYS guard with `is_null()` first. Multiple aggregates of one
+  column = alias expression columns (`__ism_mK__: "col"`).
+- **Filters**: `!=` and `not in` INCLUDE null rows (SPEC 2.10 says exclude) —
+  adapter appends an `is not null` conjunct to every comparison op. Numeric
+  `> < >= <=` exclude nulls natively. `in` with number lists works.
+- **No `table.num_views()`** in the Node runtime; `perspective.system_info()`
+  exists (heap numbers). B5 counts view create/dispose through a test proxy.
+
 ## Phase 0 — Node runtime
 
 - `import perspective from "@finos/perspective/node"` works in plain Node with no
