@@ -19,6 +19,9 @@ export default defineConfig({
           include: ["tests/**/*.spec.ts"],
           exclude: ["tests/components/**", "tests/slow/**"],
           setupFiles: ["tests/setup/fastcheck.ts"],
+          // engine-backed properties run 100 fast-check iterations in CI
+          // (25 locally) — the 5s default is too tight on CI runners
+          testTimeout: 60_000,
         },
       },
       {

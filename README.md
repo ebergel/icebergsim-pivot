@@ -82,8 +82,8 @@ All BUILD_PLAN phases 0–8 complete. As of 2026-07-06, on this machine:
 - Vitest: **95/95 green** (Tier A exact fixtures incl. the hand-verified
   worked example; Tier P properties against the real engine; Tier B
   differential goldens incl. three full-ANC specs and the view-lifecycle
-  leak test; perf budgets green with `provisional: true` pending first CI
-  measurement).
+  leak test; perf budgets frozen 2026-07-06 on the first CI measurement
+  per the BUILD_PLAN 3.4 provisional carve-out).
 - Playwright: **11/11 green** (WASM smoke, D1–D4 scenarios, minimal-host —
   each against `vite dev` and the production build where applicable).
 - `tsc --strict` and eslint clean; coverage: pivot-core **96.8 %** (gate
